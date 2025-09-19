@@ -1,3 +1,6 @@
+
+"use client"
+
 import { Separator } from "@/components/ui/separator"
 import { SettingsForm } from "./settings-form"
 
@@ -7,7 +10,7 @@ export default function SettingsPage() {
       <div>
         <h3 className="text-lg font-medium">الإعدادات العامة</h3>
         <p className="text-sm text-muted-foreground">
-          إدارة إعدادات الموقع وسياسات التجارة.
+          إدارة إعدادات الموقع وسياسات التجارة والتكاملات الخارجية.
         </p>
       </div>
       <Separator />

@@ -5,6 +5,7 @@ import { CartProvider } from '@/context/cart-context';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { ThemeProvider } from '@/context/theme-provider';
+import { GoogleAnalytics } from '@/components/google-analytics';
 
 export const metadata: Metadata = {
   title: 'JomlaPro - تجارتك بالجملة تبدأ من هنا',
@@ -34,6 +35,7 @@ export default function RootLayout({
             <Toaster />
           </CartProvider>
         </ThemeProvider>
+        <GoogleAnalytics />
       </body>
     </html>
   );

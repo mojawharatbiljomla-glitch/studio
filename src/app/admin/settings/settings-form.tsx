@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
@@ -14,38 +15,73 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
-import { toast } from "@/hooks/use-toast"
+import { useToast } from "@/hooks/use-toast"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Loader2 } from "lucide-react"
+import { useRouter } from "next/navigation"
 
 const settingsFormSchema = z.object({
   minimumOrderValue: z.coerce
     .number()
     .min(0, "القيمة يجب أن تكون موجبة."),
+  googleAnalyticsId: z.string().optional(),
 })
 
 type SettingsFormValues = z.infer<typeof settingsFormSchema>
 
-// This can be set to a default value or fetched from a database.
 const defaultValues: Partial<SettingsFormValues> = {
   minimumOrderValue: 300,
+  googleAnalyticsId: "",
 }
 
 export function SettingsForm() {
-  const form = useForm<SettingsFormValues>({
-    resolver: zodResolver(settingsFormSchema),
-    defaultValues,
-    mode: "onChange",
-  })
+    const { toast } = useToast()
+    const router = useRouter()
+    const [isLoading, setIsLoading] = useState(false)
+    const [isFetching, setIsFetching] = useState(true)
+
+    const form = useForm<SettingsFormValues>({
+        resolver: zodResolver(settingsFormSchema),
+        defaultValues,
+        mode: "onChange",
+    })
+
+    useEffect(() => {
+        const storedSettings = localStorage.getItem('siteSettings');
+        if (storedSettings) {
+            try {
+                const parsed = JSON.parse(storedSettings)
+                form.reset(parsed)
+            } catch (error) {
+                console.error("Failed to parse settings:", error)
+            }
+        }
+        setIsFetching(false)
+    }, [form])
+
 
   function onSubmit(data: SettingsFormValues) {
-    toast({
-      title: "تم حفظ الإعدادات:",
-      description: (
-        <pre className="mt-2 w-[340px] rounded-md bg-slate-950 p-4">
-          <code className="text-white">{JSON.stringify(data, null, 2)}</code>
-        </pre>
-      ),
-    })
+    setIsLoading(true)
+    try {
+        localStorage.setItem("siteSettings", JSON.stringify(data))
+        toast({
+            title: "تم حفظ الإعدادات بنجاح!",
+            description: "تم تحديث إعدادات موقعك.",
+        })
+        window.location.reload()
+    } catch (error) {
+        toast({
+            variant: "destructive",
+            title: "حدث خطأ!",
+            description: "لم نتمكن من حفظ الإعدادات. يرجى المحاولة مرة أخرى.",
+        })
+    } finally {
+        setIsLoading(false)
+    }
+  }
+
+  if (isFetching) {
+      return <div>جاري تحميل الإعدادات...</div>
   }
 
   return (
@@ -75,8 +111,36 @@ export function SettingsForm() {
                 />
             </CardContent>
         </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>تحليلات جوجل (Google Analytics)</CardTitle>
+                <CardDescription>أدخل معرف القياس الخاص بك في Google Analytics (مثال: G-XXXXXXXXXX).</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <FormField
+                control={form.control}
+                name="googleAnalyticsId"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>معرف القياس</FormLabel>
+                    <FormControl>
+                        <Input placeholder="G-XXXXXXXXXX" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                        سيؤدي هذا إلى تمكين تتبع تحليلات جوجل على موقعك.
+                    </FormDescription>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+            </CardContent>
+        </Card>
         
-        <Button type="submit">حفظ التغييرات</Button>
+        <Button type="submit" disabled={isLoading}>
+            {isLoading && <Loader2 className="ml-2 h-4 w-4 animate-spin" />}
+            حفظ التغييرات
+        </Button>
       </form>
     </Form>
   )
