@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { X, Plus, Minus, ShoppingCart } from "lucide-react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter, SheetClose } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/cart-context";
 import { ScrollArea } from "./ui/scroll-area";
@@ -72,12 +72,16 @@ export function CartSheet({ children }: { children: React.ReactNode }) {
                 <span>المجموع</span>
                 <span>{cartTotal.toFixed(2)} د.م.</span>
               </div>
-              <Button asChild size="lg" className="w-full" disabled={isCartBelowMinimum}>
-                <Link href="/checkout">إتمام الدفع</Link>
-              </Button>
-              <Button asChild variant="outline" className="w-full">
-                <Link href="/cart">عرض السلة</Link>
-              </Button>
+              <SheetClose asChild>
+                <Button asChild size="lg" className="w-full" disabled={isCartBelowMinimum}>
+                  <Link href="/checkout">إتمام الدفع</Link>
+                </Button>
+              </SheetClose>
+              <SheetClose asChild>
+                <Button asChild variant="outline" className="w-full">
+                  <Link href="/cart">عرض السلة</Link>
+                </Button>
+              </SheetClose>
             </SheetFooter>
           </>
         ) : (
@@ -85,11 +89,11 @@ export function CartSheet({ children }: { children: React.ReactNode }) {
             <ShoppingCart className="h-16 w-16 text-muted-foreground mb-4" />
             <h3 className="text-xl font-semibold">سلة مشترياتك فارغة</h3>
             <p className="text-muted-foreground mt-2">تصفح منتجاتنا وأضف ما يعجبك!</p>
-            <SheetTrigger asChild>
+            <SheetClose asChild>
               <Button asChild className="mt-6">
                 <Link href="/products">تصفح المنتجات</Link>
               </Button>
-            </SheetTrigger>
+            </SheetClose>
           </div>
         )}
       </SheetContent>
