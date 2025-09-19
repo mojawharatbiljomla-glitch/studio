@@ -77,7 +77,8 @@ export default function LinkSettingsPage() {
             title: "تم حفظ الإعدادات بنجاح!",
             description: "تم تحديث روابط الموقع.",
         });
-        router.refresh();
+        // Force a hard navigation to the same page to re-run useEffects
+        router.push(router.asPath);
     } catch (error) {
         console.error("Failed to save settings to localStorage", error);
         toast({

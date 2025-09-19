@@ -144,8 +144,9 @@ export function ProductForm({ product }: ProductFormProps) {
           description: `تم حفظ بيانات المنتج: ${data.name}.`,
       });
       
-      // Navigate to products page
+      // Navigate to products page and force refresh
       router.push('/admin/products');
+      router.refresh();
 
     } catch (error) {
       console.error("Failed to save product to localStorage", error);
