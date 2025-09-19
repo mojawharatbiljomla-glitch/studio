@@ -48,6 +48,52 @@ const themeFormSchema = z.object({
 
 type ThemeFormValues = z.infer<typeof themeFormSchema>;
 
+// Helper function to convert HSL string values to a HEX color string
+function hslToHex(h: number, s: number, l: number): string {
+    l /= 100;
+    const a = (s * Math.min(l, 1 - l)) / 100;
+    const f = (n: number) => {
+        const k = (n + h / 30) % 12;
+        const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+        return Math.round(255 * color).toString(16).padStart(2, '0');
+    };
+    return `#${f(0)}${f(8)}${f(4)}`;
+}
+
+// Helper function to convert a HEX color string to an HSL object
+function hexToHsl(hex: string): ThemeColor {
+    let r = 0, g = 0, b = 0;
+    if (hex.length === 4) {
+        r = parseInt(hex[1] + hex[1], 16);
+        g = parseInt(hex[2] + hex[2], 16);
+        b = parseInt(hex[3] + hex[3], 16);
+    } else if (hex.length === 7) {
+        r = parseInt(hex.substring(1, 3), 16);
+        g = parseInt(hex.substring(3, 5), 16);
+        b = parseInt(hex.substring(5, 7), 16);
+    }
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h = 0, s = 0, l = (max + min) / 2;
+
+    if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+            case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+            case g: h = (b - r) / d + 2; break;
+            case b: h = (r - g) / d + 4; break;
+        }
+        h /= 6;
+    }
+    return {
+        h: (h * 360).toFixed(1),
+        s: `${(s * 100).toFixed(1)}%`,
+        l: `${(l * 100).toFixed(1)}%`,
+    };
+}
+
+
 export default function ThemeSettingsPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
@@ -103,6 +149,12 @@ export default function ThemeSettingsPage() {
   
   const watchedColors = form.watch();
 
+  const handleColorPickerChange = (colorName: keyof ThemeFormValues, hexValue: string) => {
+    const hslValue = hexToHsl(hexValue);
+    form.setValue(colorName, hslValue, { shouldDirty: true });
+  };
+
+
   if (isFetching) {
     return <div>جاري تحميل إعدادات المظهر...</div>;
   }
@@ -136,60 +188,71 @@ export default function ThemeSettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {colorFields.map((colorName) => (
-                <div key={colorName} className="space-y-4 rounded-md border p-4">
-                  <div className="flex items-center justify-between">
-                    <h4 className="font-medium">{colorLabels[colorName]}</h4>
-                    <div 
-                      className="h-8 w-16 rounded-md border" 
-                      style={{ 
-                        backgroundColor: `hsl(${watchedColors[colorName]?.h || 0}, ${watchedColors[colorName]?.s || '0%'}, ${watchedColors[colorName]?.l || '0%'})` 
-                      }}
-                    />
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <FormField
-                      control={form.control}
-                      name={`${colorName}.h`}
-                      render={({ field }) => (
-                        <FormItem className="flex-1">
-                          <FormLabel>Hue</FormLabel>
-                          <FormControl>
-                            <Input {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name={`${colorName}.s`}
-                      render={({ field }) => (
-                        <FormItem className="flex-1">
-                          <FormLabel>Sat</FormLabel>
-                          <FormControl>
-                            <Input {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name={`${colorName}.l`}
-                      render={({ field }) => (
-                        <FormItem className="flex-1">
-                          <FormLabel>Light</FormLabel>
-                          <FormControl>
-                            <Input {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                </div>
-              ))}
+              {colorFields.map((colorName) => {
+                  const h = parseFloat(watchedColors[colorName]?.h || '0');
+                  const s = parseFloat(watchedColors[colorName]?.s || '0');
+                  const l = parseFloat(watchedColors[colorName]?.l || '0');
+                  const hexValue = hslToHex(h, s, l);
+
+                  return (
+                    <div key={colorName} className="space-y-4 rounded-md border p-4">
+                      <div className="flex items-center justify-between">
+                        <h4 className="font-medium">{colorLabels[colorName]}</h4>
+                        <div 
+                          className="h-10 w-20 rounded-md border p-1 bg-white" 
+                        >
+                            <input 
+                                type="color"
+                                value={hexValue}
+                                onChange={(e) => handleColorPickerChange(colorName, e.target.value)}
+                                className="w-full h-full cursor-pointer"
+                            />
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <FormField
+                          control={form.control}
+                          name={`${colorName}.h`}
+                          render={({ field }) => (
+                            <FormItem className="flex-1">
+                              <FormLabel>Hue</FormLabel>
+                              <FormControl>
+                                <Input {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`${colorName}.s`}
+                          render={({ field }) => (
+                            <FormItem className="flex-1">
+                              <FormLabel>Sat</FormLabel>
+                              <FormControl>
+                                <Input {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`${colorName}.l`}
+                          render={({ field }) => (
+                            <FormItem className="flex-1">
+                              <FormLabel>Light</FormLabel>
+                              <FormControl>
+                                <Input {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
             </CardContent>
           </Card>
 
