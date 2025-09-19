@@ -1,3 +1,4 @@
+
 export type ProductImage = {
   id: string;
   url: string;
@@ -39,11 +40,11 @@ export type CustomerDetails = {
 
 export type Order = {
   id: string;
-  customer: string; // Keep this for display name in tables
+  customer: string; 
   date: string;
   total: number;
   status: 'جديد' | 'مؤكد' | 'مشحون' | 'مكتمل' | 'ملغى';
-  items: CartItem[]; // Changed from number to CartItem[]
+  items: CartItem[];
   customerDetails: CustomerDetails;
 };
 
