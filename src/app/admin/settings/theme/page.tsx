@@ -27,10 +27,10 @@ type ThemeColor = {
 };
 
 const defaultTheme: Record<string, ThemeColor> = {
-  background: { h: "210", s: "40%", l: "98%" },
-  foreground: { h: "215", s: "28%", l: "17%" },
+  background: { h: "0", s: "0%", l: "100%" },
+  foreground: { h: "222.2", s: "84%", l: "4.9%" },
   primary: { h: "142.1", s: "76.2%", l: "36.3%" },
-  accent: { h: "45", s: "93%", l: "47%" },
+  accent: { h: "47.9", s: "95.8%", l: "53.1%" },
 };
 
 const hslSchema = z.object({
@@ -135,6 +135,7 @@ export default function ThemeSettingsPage() {
         title: "تم حفظ المظهر بنجاح!",
         description: "تم تحديث ألوان الموقع.",
       });
+      window.location.reload();
     } catch (error) {
       console.error("Failed to save theme to localStorage", error);
       toast({
