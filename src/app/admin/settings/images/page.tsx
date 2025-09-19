@@ -125,7 +125,7 @@ export default function ImageSettingsPage() {
                   src={image.imageUrl}
                   alt={image.description}
                   fill
-                  className="object-cover"
+                  className="object-contain p-2"
                 />
               </div>
               <Button
