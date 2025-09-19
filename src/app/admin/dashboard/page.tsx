@@ -1,18 +1,47 @@
-import { DollarSign, ShoppingCart, Users, Package } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DollarSign, ShoppingCart, Users, Package, Activity } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import Image from "next/image";
 import { SalesChart, CategoryChart } from "./charts";
+import { orders, products } from "@/lib/data";
+import type { Order } from "@/lib/types";
+
+const statusVariantMap: { [key in Order['status']]: "default" | "secondary" | "destructive" } = {
+    'جديد': 'default',
+    'مؤكد': 'secondary',
+    'مشحون': 'secondary',
+    'مكتمل': 'secondary',
+    'ملغى': 'destructive',
+}
+
+const statusColorMap: { [key in Order['status']]: string } = {
+    'جديد': 'bg-blue-100 text-blue-800',
+    'مؤكد': 'bg-yellow-100 text-yellow-800',
+    'مشحون': 'bg-purple-100 text-purple-800',
+    'مكتمل': 'bg-green-100 text-green-800',
+    'ملغى': 'bg-red-100 text-red-800',
+}
 
 const stats = [
   { title: "إجمالي الإيرادات", value: "1,250,345 د.م.", icon: <DollarSign className="h-4 w-4 text-muted-foreground" />, change: "+20.1% من الشهر الماضي" },
-  { title: "المبيعات", value: "+12,234", icon: <ShoppingCart className="h-4 w-4 text-muted-foreground" />, change: "+180.1% من الشهر الماضي" },
-  { title: "طلبات جديدة", value: "+235", icon: <Users className="h-4 w-4 text-muted-foreground" />, change: "+19% من الشهر الماضي" },
-  { title: "منتجات في المخزون", value: "543", icon: <Package className="h-4 w-4 text-muted-foreground" />, change: "متوفر" },
+  { title: "إجمالي المبيعات", value: "+12,234", icon: <ShoppingCart className="h-4 w-4 text-muted-foreground" />, change: "+180.1% من الشهر الماضي" },
+  { title: "عملاء جدد", value: "+35", icon: <Users className="h-4 w-4 text-muted-foreground" />, change: "+19% من الشهر الماضي" },
+  { title: "الطلبات النشطة", value: "5", icon: <Activity className="h-4 w-4 text-muted-foreground" />, change: "2 قيد المعالجة" },
 ];
+
+const recentOrders = orders.slice(0, 5);
+const topProducts = products.sort((a, b) => b.reviews - a.reviews).slice(0, 5);
+
 
 export default function DashboardPage() {
   return (
-    <div className="p-4 md:p-8 space-y-8">
-      <h1 className="text-3xl font-bold">لوحة التحكم</h1>
+    <div className="flex-1 space-y-4 p-8 pt-6">
+      <div className="flex items-center justify-between space-y-2">
+        <h1 className="text-3xl font-bold tracking-tight">لوحة التحكم</h1>
+      </div>
       
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
@@ -29,7 +58,80 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-7">
+        <Card className="col-span-1 lg:col-span-4">
+          <CardHeader>
+            <CardTitle>أحدث الطلبات</CardTitle>
+            <CardDescription>
+              تم استلام 8 طلبات هذا الشهر.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>العميل</TableHead>
+                  <TableHead>الحالة</TableHead>
+                  <TableHead className="text-right">المجموع</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {recentOrders.map((order) => (
+                  <TableRow key={order.id}>
+                    <TableCell>
+                      <div className="font-medium">{order.customer}</div>
+                      <div className="text-sm text-muted-foreground">
+                        زبون جديد
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={statusVariantMap[order.status]} className={`${statusColorMap[order.status]} hover:${statusColorMap[order.status]}`}>{order.status}</Badge>
+                    </TableCell>
+                    <TableCell className="text-right">{order.total.toFixed(2)} د.م.</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
+        <Card className="col-span-1 lg:col-span-3">
+          <CardHeader>
+            <CardTitle>أفضل المنتجات مبيعًا</CardTitle>
+            <CardDescription>
+              أكثر المنتجات طلبًا هذا الشهر.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {topProducts.map((product) => (
+                <div key={product.id} className="flex items-center">
+                  <div className="relative h-12 w-12 rounded-md overflow-hidden flex-shrink-0">
+                    <Image
+                      src={product.images[0].url}
+                      alt={product.images[0].alt}
+                      fill
+                      className="object-cover"
+                      data-ai-hint={product.images[0].hint}
+                    />
+                  </div>
+                  <div className="ml-4 flex-1">
+                    <p className="text-sm font-medium leading-none">
+                      {product.name}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {product.category}
+                    </p>
+                  </div>
+                  <div className="font-medium">{product.price.toFixed(2)} د.م.</div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <div className="col-span-4">
           <SalesChart />
         </div>
