@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useForm } from "react-hook-form"
+import { useForm, useFieldArray } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { Button } from "@/components/ui/button"
@@ -18,9 +18,17 @@ import {
 import { toast } from "@/hooks/use-toast"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
-import type { Product } from "@/lib/types"
+import type { Product, ProductImage } from "@/lib/types"
 import { useRouter } from "next/navigation"
-import { Loader2 } from "lucide-react"
+import { Loader2, Upload, X, Image as ImageIcon } from "lucide-react"
+import Image from "next/image"
+
+const imageSchema = z.object({
+  id: z.string(),
+  url: z.string().url("يجب أن يكون رابطًا صحيحًا"),
+  alt: z.string().min(1, "النص البديل مطلوب"),
+  hint: z.string().optional(),
+});
 
 const productFormSchema = z.object({
   name: z.string().min(3, "اسم المنتج يجب أن يكون 3 أحرف على الأقل."),
@@ -31,6 +39,7 @@ const productFormSchema = z.object({
   sku: z.string().optional(),
   stock: z.coerce.number().min(0, "المخزون يجب أن يكون رقمًا موجبًا."),
   weight: z.coerce.number().min(0, "الوزن يجب أن يكون رقمًا موجبًا.").optional(),
+  images: z.array(imageSchema).min(1, "يجب إضافة صورة واحدة على الأقل."),
 })
 
 type ProductFormValues = z.infer<typeof productFormSchema>
@@ -42,6 +51,7 @@ interface ProductFormProps {
 export function ProductForm({ product }: ProductFormProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const defaultValues: Partial<ProductFormValues> = product ? {
     ...product,
@@ -54,6 +64,7 @@ export function ProductForm({ product }: ProductFormProps) {
     sku: "",
     stock: 0,
     weight: 0,
+    images: [],
   }
 
   const form = useForm<ProductFormValues>({
@@ -61,19 +72,45 @@ export function ProductForm({ product }: ProductFormProps) {
     defaultValues,
     mode: "onChange",
   })
+  
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "images"
+  });
+
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (files) {
+      for (const file of Array.from(files)) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const newImage: ProductImage = {
+            id: `new-${Date.now()}`,
+            url: e.target?.result as string, // Data URL
+            alt: file.name,
+            hint: "custom image",
+          };
+          append(newImage);
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+  };
 
   function onSubmit(data: ProductFormValues) {
     setIsLoading(true);
-    // Simulate API call
+    // This is a mock implementation. In a real app, you would:
+    // 1. Upload new images (if any) to a storage service (like Firebase Storage).
+    // 2. Get the public URLs for the uploaded images.
+    // 3. Replace the base64 Data URIs in data.images with the new URLs.
+    // 4. Send the final `data` object to your backend API to save to a database.
+    
     setTimeout(() => {
         toast({
             title: product ? "تم تحديث المنتج بنجاح!" : "تم إنشاء المنتج بنجاح!",
-            description: (
-                <pre className="mt-2 w-[340px] rounded-md bg-slate-950 p-4">
-                <code className="text-white">{JSON.stringify(data, null, 2)}</code>
-                </pre>
-            ),
+            description: "تم تحديث بيانات المنتج. (هذه محاكاة، البيانات لم تحفظ بشكل دائم).",
         });
+        console.log("Product data submitted (simulation):", data);
         setIsLoading(false);
         router.push("/admin/products");
     }, 1500);
@@ -82,116 +119,194 @@ export function ProductForm({ product }: ProductFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        <Card>
-            <CardHeader>
-                <CardTitle>{product ? "تعديل المنتج" : "إنشاء منتج جديد"}</CardTitle>
-                <CardDescription>املأ التفاصيل أدناه.</CardDescription>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                        <FormItem className="md:col-span-2">
-                        <FormLabel>اسم المنتج</FormLabel>
-                        <FormControl>
-                            <Input placeholder="مثال: زيت الأرجان النقي" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 space-y-8">
+            <Card>
+                <CardHeader>
+                    <CardTitle>تفاصيل المنتج</CardTitle>
+                    <CardDescription>املأ التفاصيل الأساسية للمنتج.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <FormField
+                        control={form.control}
+                        name="name"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>اسم المنتج</FormLabel>
+                            <FormControl>
+                                <Input placeholder="مثال: زيت الأرجان النقي" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="description"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>وصف قصير</FormLabel>
+                            <FormControl>
+                                <Textarea placeholder="وصف موجز يظهر في بطاقة المنتج" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="longDescription"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>وصف طويل</FormLabel>
+                            <FormControl>
+                                <Textarea placeholder="وصف مفصل يظهر في صفحة المنتج" rows={5} {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>صور المنتج</CardTitle>
+                <CardDescription>أضف صورًا لعرض منتجك.</CardDescription>
+              </CardHeader>
+              <CardContent>
                  <FormField
                     control={form.control}
-                    name="description"
-                    render={({ field }) => (
-                        <FormItem className="md:col-span-2">
-                        <FormLabel>وصف قصير</FormLabel>
-                        <FormControl>
-                            <Textarea placeholder="وصف موجز يظهر في بطاقة المنتج" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="longDescription"
-                    render={({ field }) => (
-                        <FormItem className="md:col-span-2">
-                        <FormLabel>وصف طويل</FormLabel>
-                        <FormControl>
-                            <Textarea placeholder="وصف مفصل يظهر في صفحة المنتج" rows={5} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="price"
-                    render={({ field }) => (
+                    name="images"
+                    render={() => (
                         <FormItem>
-                        <FormLabel>السعر (بالدرهم)</FormLabel>
-                        <FormControl>
-                            <Input type="number" {...field} />
-                        </FormControl>
-                        <FormMessage />
+                            <FormControl>
+                                <>
+                                    <Input
+                                        type="file"
+                                        ref={fileInputRef}
+                                        onChange={handleImageUpload}
+                                        multiple
+                                        accept="image/*"
+                                        className="hidden"
+                                    />
+                                    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
+                                        {fields.map((field, index) => (
+                                            <div key={field.id} className="relative aspect-square group">
+                                                <Image
+                                                    src={field.url}
+                                                    alt={field.alt}
+                                                    fill
+                                                    className="object-cover rounded-md border"
+                                                />
+                                                <Button
+                                                    type="button"
+                                                    variant="destructive"
+                                                    size="icon"
+                                                    className="absolute -top-2 -right-2 h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                                                    onClick={() => remove(index)}
+                                                >
+                                                    <X className="h-4 w-4" />
+                                                </Button>
+                                            </div>
+                                        ))}
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            className="aspect-square flex flex-col items-center justify-center gap-2 text-muted-foreground"
+                                            onClick={() => fileInputRef.current?.click()}
+                                        >
+                                            <Upload className="h-6 w-6"/>
+                                            <span className="text-xs">رفع صورة</span>
+                                        </Button>
+                                    </div>
+                                </>
+                            </FormControl>
+                            <FormMessage />
                         </FormItem>
                     )}
-                />
-                <FormField
-                    control={form.control}
-                    name="stock"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>كمية المخزون</FormLabel>
-                        <FormControl>
-                            <Input type="number" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="category"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>الفئة</FormLabel>
-                        <FormControl>
-                            <Input placeholder="مثال: مستحضرات تجميل" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="sku"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>SKU (وحدة حفظ المخزون)</FormLabel>
-                        <FormControl>
-                            <Input {...field} />
-                        </FormControl>
-                         <FormDescription>
-                            اتركه فارغًا ليتم إنشاؤه تلقائيًا.
-                        </FormDescription>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                
-            </CardContent>
-        </Card>
+                    />
+              </CardContent>
+            </Card>
+          </div>
+          <div className="lg:col-span-1 space-y-8">
+            <Card>
+                <CardHeader>
+                    <CardTitle>التنظيم والتسعير</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <FormField
+                        control={form.control}
+                        name="price"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>السعر (بالدرهم)</FormLabel>
+                            <FormControl>
+                                <Input type="number" step="0.01" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="category"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>الفئة</FormLabel>
+                            <FormControl>
+                                <Input placeholder="مثال: مستحضرات تجميل" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="sku"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>SKU (وحدة حفظ المخزون)</FormLabel>
+                            <FormControl>
+                                <Input {...field} />
+                            </FormControl>
+                             <FormDescription>
+                                اتركه فارغًا ليتم إنشاؤه تلقائيًا.
+                            </FormDescription>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle>المخزون</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                     <FormField
+                        control={form.control}
+                        name="stock"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>كمية المخزون</FormLabel>
+                            <FormControl>
+                                <Input type="number" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </CardContent>
+            </Card>
+          </div>
+        </div>
         
         <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => router.back()}>
                 إلغاء
             </Button>
             <Button type="submit" disabled={isLoading}>
-              {isLoading && <Loader2 className="ml-2 h-4 w-4 animate-spin" />}
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {product ? "حفظ التغييرات" : "إنشاء المنتج"}
             </Button>
         </div>
