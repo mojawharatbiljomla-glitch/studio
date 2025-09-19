@@ -1,4 +1,4 @@
-import type { Product, Order } from '@/lib/types';
+import type { Product, Order, Customer } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const findImage = (id: string) => {
@@ -142,6 +142,18 @@ export const orders: Order[] = [
   { id: 'ORD007', customer: 'علي حسن', date: '2023-10-07', total: 560.00, status: 'مكتمل', items: 4 },
   { id: 'ORD008', customer: 'مريم بناني', date: '2023-10-08', total: 1500.00, status: 'مشحون', items: 6 },
 ];
+
+export const customers: Customer[] = [
+  { id: 'CUS001', name: 'أحمد علي', email: 'ahmad.ali@example.com', phone: '0661234567', totalOrders: 5, totalSpent: 3500.50, joinDate: '2023-01-15' },
+  { id: 'CUS002', name: 'فاطمة الزهراء', email: 'fatima.z@example.com', phone: '0662345678', totalOrders: 8, totalSpent: 8900.00, joinDate: '2022-11-20' },
+  { id: 'CUS003', name: 'يوسف حمدي', email: 'youssef.h@example.com', phone: '0663456789', totalOrders: 2, totalSpent: 1500.75, joinDate: '2023-05-10' },
+  { id: 'CUS004', name: 'خديجة إبراهيم', email: 'khadija.i@example.com', phone: '0664567890', totalOrders: 10, totalSpent: 12500.00, joinDate: '2021-03-01' },
+  { id: 'CUS005', name: 'محمد أمين', email: 'mohamed.amin@example.com', phone: '0665678901', totalOrders: 1, totalSpent: 2100.20, joinDate: '2023-09-28' },
+  { id: 'CUS006', name: 'سارة رشيد', email: 'sara.rachid@example.com', phone: '0666789012', totalOrders: 3, totalSpent: 450.00, joinDate: '2023-02-05' },
+  { id: 'CUS007', name: 'علي حسن', email: 'ali.hassan@example.com', phone: '0667890123', totalOrders: 12, totalSpent: 9800.00, joinDate: '2020-07-18' },
+  { id: 'CUS008', name: 'مريم بناني', email: 'mariam.b@example.com', phone: '0668901234', totalOrders: 6, totalSpent: 7200.00, joinDate: '2022-08-30' },
+];
+
 
 export const salesData = [
     { name: 'يناير', "مبيعات": 4000 },
