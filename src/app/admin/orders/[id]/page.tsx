@@ -7,7 +7,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Calendar, User, Phone, MapPin, CreditCard, Box, Hash } from "lucide-react";
 import type { Order } from "@/lib/types";
-import { orders as initialOrders } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -32,7 +31,7 @@ const statusColorMap: { [key in Order['status']]: string } = {
 }
 
 export default function OrderDetailsPage() {
-  const [order, setOrder] = useState<Order | undefined>(undefined);
+  const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const params = useParams();
@@ -40,15 +39,18 @@ export default function OrderDetailsPage() {
 
   useEffect(() => {
     if (!id) return;
+    
+    // Fetch orders from localStorage
     const storedOrdersRaw = localStorage.getItem("jomlaProOrders");
-    const allOrders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
-    const foundOrder = allOrders.find((o) => o.id === id);
-
-    if (foundOrder) {
-      setOrder(foundOrder);
-    } else {
-      notFound();
+    if (storedOrdersRaw) {
+        const allOrders: Order[] = JSON.parse(storedOrdersRaw);
+        const foundOrder = allOrders.find((o) => o.id === id);
+        
+        if (foundOrder) {
+          setOrder(foundOrder);
+        }
     }
+    
     setLoading(false);
   }, [id]);
   
@@ -76,7 +78,10 @@ export default function OrderDetailsPage() {
     return notFound();
   }
 
-  const { customerDetails } = order;
+  const { customerDetails, items } = order;
+
+  // Ensure items is an array before mapping
+  const orderItems = Array.isArray(items) ? items : [];
 
   return (
     <div className="container mx-auto py-10">
@@ -117,21 +122,29 @@ export default function OrderDetailsPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {order.items.map(item => (
-                                <TableRow key={item.id}>
-                                    <TableCell>
-                                        <div className="relative h-12 w-12 rounded-md overflow-hidden">
-                                            <Image src={item.image.url} alt={item.image.alt} fill className="object-cover" data-ai-hint={item.image.hint} />
-                                        </div>
+                            {orderItems.length > 0 ? (
+                                orderItems.map(item => (
+                                    <TableRow key={item.id}>
+                                        <TableCell>
+                                            <div className="relative h-12 w-12 rounded-md overflow-hidden">
+                                                <Image src={item.image.url} alt={item.image.alt} fill className="object-cover" data-ai-hint={item.image.hint} />
+                                            </div>
+                                        </TableCell>
+                                        <TableCell>
+                                            <Link href={`/products/${item.id}`} className="font-medium hover:underline">{item.name}</Link>
+                                        </TableCell>
+                                        <TableCell className="text-center">{item.quantity}</TableCell>
+                                        <TableCell className="text-right">{item.price.toFixed(2)} د.م.</TableCell>
+                                        <TableCell className="text-right font-medium">{(item.price * item.quantity).toFixed(2)} د.م.</TableCell>
+                                    </TableRow>
+                                ))
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={5} className="text-center h-24">
+                                        لا توجد منتجات في هذا الطلب.
                                     </TableCell>
-                                    <TableCell>
-                                        <Link href={`/products/${item.id}`} className="font-medium hover:underline">{item.name}</Link>
-                                    </TableCell>
-                                    <TableCell className="text-center">{item.quantity}</TableCell>
-                                    <TableCell className="text-right">{item.price.toFixed(2)} د.م.</TableCell>
-                                    <TableCell className="text-right font-medium">{(item.price * item.quantity).toFixed(2)} د.م.</TableCell>
                                 </TableRow>
-                            ))}
+                            )}
                         </TableBody>
                      </Table>
                 </CardContent>
@@ -190,7 +203,7 @@ export default function OrderDetailsPage() {
                     </div>
                      <div className="flex items-center gap-2">
                         <Hash className="w-4 h-4 text-muted-foreground" />
-                        <span>{order.items.reduce((acc, item) => acc + item.quantity, 0)} منتجات</span>
+                        <span>{orderItems.reduce((acc, item) => acc + item.quantity, 0)} منتجات</span>
                     </div>
                 </CardContent>
             </Card>

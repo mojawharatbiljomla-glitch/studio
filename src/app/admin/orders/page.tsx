@@ -12,11 +12,12 @@ export default function AdminOrdersPage() {
   const [loading, setLoading] = useState(true);
 
   const fetchOrders = useCallback(() => {
+    // This function will only run on the client side
     const storedOrders = localStorage.getItem("jomlaProOrders");
     if (storedOrders) {
       setOrders(JSON.parse(storedOrders));
     } else {
-      // Start with an empty array if nothing is in localStorage
+      // If nothing is in localStorage, initialize it with an empty array
       localStorage.setItem("jomlaProOrders", JSON.stringify([]));
       setOrders([]);
     }
@@ -24,6 +25,7 @@ export default function AdminOrdersPage() {
   }, []);
 
   useEffect(() => {
+    // We ensure this effect runs only on the client
     fetchOrders();
   }, [fetchOrders]);
   
@@ -47,5 +49,3 @@ export default function AdminOrdersPage() {
     </div>
   );
 }
-
-    
