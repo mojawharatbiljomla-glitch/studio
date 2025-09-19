@@ -132,16 +132,7 @@ export let products: Product[] = [
   },
 ];
 
-export let orders: Order[] = [
-  { id: 'ORD001', customer: 'أحمد علي', date: '2023-10-01', total: 450.50, status: 'مكتمل', items: 3 },
-  { id: 'ORD002', customer: 'فاطمة الزهراء', date: '2023-10-02', total: 1200.00, status: 'مكتمل', items: 5 },
-  { id: 'ORD003', customer: 'يوسف حمدي', date: '2023-10-03', total: 750.75, status: 'مشحون', items: 2 },
-  { id: 'ORD004', customer: 'خديجة إبراهيم', date: '2023-10-04', total: 320.00, status: 'مؤكد', items: 1 },
-  { id: 'ORD005', customer: 'محمد أمين', date: '2023-10-05', total: 2100.20, status: 'جديد', items: 8 },
-  { id: 'ORD006', customer: 'سارة رشيد', date: '2023-10-06', total: 95.00, status: 'ملغى', items: 1 },
-  { id: 'ORD007', customer: 'علي حسن', date: '2023-10-07', total: 560.00, status: 'مكتمل', items: 4 },
-  { id: 'ORD008', customer: 'مريم بناني', date: '2023-10-08', total: 1500.00, status: 'مشحون', items: 6 },
-];
+export let orders: Order[] = [];
 
 export let customers: Customer[] = [
   { id: 'CUS001', name: 'أحمد علي', email: 'ahmad.ali@example.com', phone: '0661234567', totalOrders: 5, totalSpent: 3500.50, joinDate: '2023-01-15' },

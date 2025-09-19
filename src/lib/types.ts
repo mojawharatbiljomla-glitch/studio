@@ -29,13 +29,22 @@ export type CartItem = {
   image: ProductImage;
 };
 
+export type CustomerDetails = {
+    name: string;
+    address: string;
+    city: string;
+    phone: string;
+    paymentMethod: "cod" | "card";
+}
+
 export type Order = {
   id: string;
-  customer: string;
+  customer: string; // Keep this for display name in tables
   date: string;
   total: number;
   status: 'جديد' | 'مؤكد' | 'مشحون' | 'مكتمل' | 'ملغى';
-  items: number;
+  items: CartItem[]; // Changed from number to CartItem[]
+  customerDetails: CustomerDetails;
 };
 
 export type Customer = {

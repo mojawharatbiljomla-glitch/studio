@@ -1,0 +1,194 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
+import { notFound, useRouter } from "next/navigation";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, Calendar, User, Phone, MapPin, CreditCard, Box, Hash } from "lucide-react";
+import type { Order } from "@/lib/types";
+import { orders as initialOrders } from "@/lib/data";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+
+const statusVariantMap: { [key in Order['status']]: "default" | "secondary" | "destructive" } = {
+    'جديد': 'default',
+    'مؤكد': 'secondary',
+    'مشحون': 'secondary',
+    'مكتمل': 'secondary',
+    'ملغى': 'destructive',
+}
+
+const statusColorMap: { [key in Order['status']]: string } = {
+    'جديد': 'bg-blue-100 text-blue-800',
+    'مؤكد': 'bg-yellow-100 text-yellow-800',
+    'مشحون': 'bg-purple-100 text-purple-800',
+    'مكتمل': 'bg-green-100 text-green-800',
+    'ملغى': 'bg-red-100 text-red-800',
+}
+
+export default function OrderDetailsPage({ params }: { params: { id: string } }) {
+  const [order, setOrder] = useState<Order | undefined>(undefined);
+  const [loading, setLoading] = useState(true);
+  const router = useRouter();
+
+  useEffect(() => {
+    const storedOrdersRaw = localStorage.getItem("jomlaProOrders");
+    const allOrders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : initialOrders;
+    const foundOrder = allOrders.find((o) => o.id === params.id);
+
+    if (foundOrder) {
+      setOrder(foundOrder);
+    } else {
+      notFound();
+    }
+    setLoading(false);
+  }, [params.id]);
+  
+  if (loading) {
+    return (
+        <div className="container mx-auto py-10 space-y-8">
+            <div className="flex justify-between items-center">
+                <Skeleton className="h-8 w-1/4" />
+                <Skeleton className="h-10 w-24" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <Skeleton className="h-48 md:col-span-1" />
+                <Skeleton className="h-48 md:col-span-2" />
+            </div>
+            <Skeleton className="h-72 w-full" />
+        </div>
+    )
+  }
+
+  if (!order) {
+    return notFound();
+  }
+
+  const { customerDetails } = order;
+
+  return (
+    <div className="container mx-auto py-10">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-8">
+        <div>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
+             <Button variant="ghost" size="icon" onClick={() => router.back()} className="h-8 w-8">
+                <ArrowRight className="h-5 w-5" />
+            </Button>
+            <span>العودة للطلبات</span>
+          </div>
+          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+            طلب #{order.id}
+          </h1>
+        </div>
+        <div className="flex items-center gap-2">
+            <Badge variant={statusVariantMap[order.status]} className={`${statusColorMap[order.status]} hover:${statusColorMap[order.status]} text-base`}>
+                {order.status}
+            </Badge>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-8">
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2"><Box className="text-primary"/> ملخص المنتجات</CardTitle>
+                </CardHeader>
+                <CardContent>
+                     <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead className="w-[80px]">المنتج</TableHead>
+                                <TableHead>الاسم</TableHead>
+                                <TableHead className="text-center">الكمية</TableHead>
+                                <TableHead className="text-right">السعر</TableHead>
+                                <TableHead className="text-right">المجموع</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {order.items.map(item => (
+                                <TableRow key={item.id}>
+                                    <TableCell>
+                                        <div className="relative h-12 w-12 rounded-md overflow-hidden">
+                                            <Image src={item.image.url} alt={item.image.alt} fill className="object-cover" data-ai-hint={item.image.hint} />
+                                        </div>
+                                    </TableCell>
+                                    <TableCell>
+                                        <Link href={`/products/${item.id}`} className="font-medium hover:underline">{item.name}</Link>
+                                    </TableCell>
+                                    <TableCell className="text-center">{item.quantity}</TableCell>
+                                    <TableCell className="text-right">{item.price.toFixed(2)} د.م.</TableCell>
+                                    <TableCell className="text-right font-medium">{(item.price * item.quantity).toFixed(2)} د.م.</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                     </Table>
+                </CardContent>
+                 <Separator />
+                <CardContent className="p-6 grid gap-4 text-sm">
+                   <div className="flex justify-between">
+                        <span className="text-muted-foreground">المجموع الفرعي</span>
+                        <span className="font-medium">{order.total.toFixed(2)} د.م.</span>
+                   </div>
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">الشحن</span>
+                        <span className="font-medium">0.00 د.م.</span>
+                   </div>
+                    <div className="flex justify-between text-base font-bold border-t pt-4">
+                        <span>الإجمالي</span>
+                        <span>{order.total.toFixed(2)} د.م.</span>
+                   </div>
+                </CardContent>
+            </Card>
+        </div>
+        <div className="space-y-8">
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2"><User className="text-primary"/> العميل</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm">
+                    <div className="flex items-center gap-2">
+                        <User className="w-4 h-4 text-muted-foreground" />
+                        <span className="font-medium">{customerDetails.name}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Phone className="w-4 h-4 text-muted-foreground" />
+                        <span>{customerDetails.phone}</span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                        <MapPin className="w-4 h-4 text-muted-foreground mt-1" />
+                        <div className="flex flex-col">
+                            <span>{customerDetails.address}</span>
+                            <span>{customerDetails.city}</span>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2"><CreditCard className="text-primary"/> معلومات الدفع والطلب</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm">
+                     <div className="flex items-center gap-2">
+                        <CreditCard className="w-4 h-4 text-muted-foreground" />
+                        <span>{customerDetails.paymentMethod === 'cod' ? 'الدفع عند الاستلام' : 'بطاقة بنكية'}</span>
+                    </div>
+                     <div className="flex items-center gap-2">
+                        <Calendar className="w-4 h-4 text-muted-foreground" />
+                        <span>{new Date(order.date).toLocaleDateString('ar-MA')}</span>
+                    </div>
+                     <div className="flex items-center gap-2">
+                        <Hash className="w-4 h-4 text-muted-foreground" />
+                        <span>{order.items.reduce((acc, item) => acc + item.quantity, 0)} منتجات</span>
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
 import type { Order } from "@/lib/types"
+import Link from "next/link"
 
 const statusVariantMap: { [key in Order['status']]: "default" | "secondary" | "destructive" } = {
     'جديد': 'default',
@@ -56,6 +57,16 @@ export const columns: ColumnDef<Order>[] = [
   {
     accessorKey: "id",
     header: "معرف الطلب",
+    cell: ({ row }) => {
+      const order = row.original;
+      return (
+        <Button variant="link" asChild className="p-0 h-auto">
+          <Link href={`/admin/orders/${order.id}`}>
+            {order.id}
+          </Link>
+        </Button>
+      )
+    }
   },
     {
     accessorKey: "customer",
@@ -101,7 +112,9 @@ export const columns: ColumnDef<Order>[] = [
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" dir="rtl">
             <DropdownMenuLabel>إجراءات</DropdownMenuLabel>
-            <DropdownMenuItem>عرض تفاصيل الطلب</DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href={`/admin/orders/${order.id}`}>عرض تفاصيل الطلب</Link>
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem>تغيير الحالة</DropdownMenuItem>
             <DropdownMenuItem>طباعة الفاتورة</DropdownMenuItem>

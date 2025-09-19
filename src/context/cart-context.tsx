@@ -100,10 +100,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const storedOrdersRaw = localStorage.getItem('jomlaProOrders');
         const allOrders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
         
-        const maxId = allOrders
-          .map(order => parseInt(order.id, 10))
-          .filter(id => !isNaN(id))
-          .reduce((max, current) => (current > max ? current : max), 0);
+         const maxId = allOrders.length > 0 ? Math.max(...allOrders.map(order => parseInt(order.id, 10)).filter(id => !isNaN(id))) : 0;
 
         newOrderId = (maxId + 1).toString();
 
@@ -113,7 +110,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
             date: new Date().toISOString().split('T')[0],
             total: orderDetails.cart.total,
             status: 'جديد',
-            items: orderDetails.cart.itemCount,
+            items: orderDetails.cart.items,
+            customerDetails: orderDetails.customerDetails,
         };
 
         allOrders.unshift(newOrder);
