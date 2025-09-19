@@ -5,9 +5,9 @@ import React, { useState, useEffect } from 'react';
 import Link from "next/link";
 import { JomlaProLogo } from "./jomla-pro-logo";
 import { Button } from "./ui/button";
-import type { LinkSettings, SocialLink } from '@/lib/types';
+import type { LinkSettings } from '@/lib/types';
 import { defaultLinkSettings } from '@/lib/data';
-import { Facebook, Instagram, Send, Twitter } from 'lucide-react';
+import { Facebook, Instagram, Send } from 'lucide-react';
 
 const socialIcons = {
   facebook: Facebook,
@@ -38,10 +38,16 @@ export function Footer() {
   useEffect(() => {
     const storedSettings = localStorage.getItem('linkSettings');
     if (storedSettings) {
-      // Safely parse and merge with defaults
       try {
         const parsed = JSON.parse(storedSettings);
-        setSettings(prev => ({...prev, ...parsed}));
+        // Ensure that the parsed settings are merged with defaults to avoid missing properties
+        setSettings(prev => ({
+          ...defaultLinkSettings, 
+          ...prev, 
+          ...parsed,
+          footerLinks: parsed.footerLinks || [],
+          socialLinks: parsed.socialLinks || []
+        }));
       } catch (e) {
         console.error("Failed to parse linkSettings from localStorage", e);
       }
@@ -66,7 +72,7 @@ export function Footer() {
             <div key={section.title}>
               <h3 className="font-bold mb-4">{section.title}</h3>
               <ul className="space-y-2">
-                {section.links.map((link) => (
+                {section.links && section.links.map((link) => (
                   <li key={link.label}>
                     <Button variant="link" asChild className="p-0 h-auto font-normal text-muted-foreground hover:text-primary">
                       <Link href={link.href}>{link.label}</Link>

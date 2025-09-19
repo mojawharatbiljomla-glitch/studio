@@ -15,7 +15,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { toast } from "@/components/ui/toast";
+import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Loader2 } from "lucide-react";
@@ -51,6 +51,7 @@ type ThemeFormValues = z.infer<typeof themeFormSchema>;
 export default function ThemeSettingsPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
+  const { toast } = useToast();
 
   const form = useForm<ThemeFormValues>({
     resolver: zodResolver(themeFormSchema),
