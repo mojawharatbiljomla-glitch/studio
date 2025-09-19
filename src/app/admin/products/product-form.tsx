@@ -21,7 +21,7 @@ import { Textarea } from "@/components/ui/textarea"
 import type { Product, ProductImage } from "@/lib/types"
 import { products } from "@/lib/data"
 import { useRouter } from "next/navigation"
-import { Loader2, Upload, X, Image as ImageIcon } from "lucide-react"
+import { Loader2, Upload, X } from "lucide-react"
 import Image from "next/image"
 
 const imageSchema = z.object({
@@ -142,8 +142,7 @@ export function ProductForm({ product }: ProductFormProps) {
       
       setIsLoading(false);
       
-      // Refresh the products page to show the new/updated product
-      router.refresh(); 
+      // Go back to the products page.
       router.push("/admin/products");
 
     }, 1500);
