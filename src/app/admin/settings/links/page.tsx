@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from 'react';
-import { useForm, useFieldArray, FormProvider } from "react-hook-form";
+import { useForm, useFieldArray, FormProvider, useFormContext } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
@@ -67,6 +67,52 @@ const socialIcons = {
       </svg>
     ),
   };
+
+function FooterLinksArray({ sectionIndex }: { sectionIndex: number }) {
+  const { control } = useFormContext<LinkSettingsFormValues>();
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: `footerLinks.${sectionIndex}.links`
+  });
+
+  return (
+    <div className="space-y-4 pl-4 border-r-2">
+      {fields.map((field, linkIndex) => (
+        <div key={field.id} className="flex items-end gap-4">
+          <FormField
+            control={control}
+            name={`footerLinks.${sectionIndex}.links.${linkIndex}.label`}
+            render={({ field }) => (
+              <FormItem className="flex-grow">
+                <FormLabel>العنوان</FormLabel>
+                <FormControl><Input {...field} /></FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={control}
+            name={`footerLinks.${sectionIndex}.links.${linkIndex}.href`}
+            render={({ field }) => (
+              <FormItem className="flex-grow">
+                <FormLabel>الرابط (URL)</FormLabel>
+                <FormControl><Input {...field} /></FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <Button type="button" variant="destructive" size="icon" onClick={() => remove(linkIndex)}>
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+      ))}
+      <Button type="button" variant="outline" size="sm" onClick={() => append({ label: '', href: '' })}>
+        <PlusCircle className="ml-2 h-4 w-4" />
+        إضافة رابط للقسم
+      </Button>
+    </div>
+  );
+}
 
 export default function LinkSettingsPage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -253,53 +299,6 @@ export default function LinkSettingsPage() {
           </Button>
         </form>
       </FormProvider>
-    </div>
-  );
-}
-
-
-function FooterLinksArray({ sectionIndex }: { sectionIndex: number }) {
-  const { control } = useForm<LinkSettingsFormValues>();
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: `footerLinks.${sectionIndex}.links`,
-  });
-
-  return (
-    <div className="space-y-4 pl-4 border-r-2">
-      {fields.map((field, linkIndex) => (
-        <div key={field.id} className="flex items-end gap-4">
-          <FormField
-            control={control}
-            name={`footerLinks.${sectionIndex}.links.${linkIndex}.label`}
-            render={({ field }) => (
-              <FormItem className="flex-grow">
-                <FormLabel>العنوان</FormLabel>
-                <FormControl><Input {...field} /></FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={control}
-            name={`footerLinks.${sectionIndex}.links.${linkIndex}.href`}
-            render={({ field }) => (
-              <FormItem className="flex-grow">
-                <FormLabel>الرابط (URL)</FormLabel>
-                <FormControl><Input {...field} /></FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <Button type="button" variant="destructive" size="icon" onClick={() => remove(linkIndex)}>
-            <X className="h-4 w-4" />
-          </Button>
-        </div>
-      ))}
-      <Button type="button" variant="outline" size="sm" onClick={() => append({ label: '', href: '' })}>
-        <PlusCircle className="ml-2 h-4 w-4" />
-        إضافة رابط للقسم
-      </Button>
     </div>
   );
 }
