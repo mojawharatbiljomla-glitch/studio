@@ -1,9 +1,13 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body), sans-serif;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-headline), sans-serif;
 }
 
 @layer base {
@@ -41,6 +45,8 @@ body {
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 217 33% 17%;
     --sidebar-ring: 45 93% 47%;
+    --font-body: "Tajawal";
+    --font-headline: "Tajawal";
   }
   .dark {
     --background: 222 47% 11%;
@@ -78,3 +84,5 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+    

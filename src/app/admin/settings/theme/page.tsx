@@ -19,6 +19,14 @@ import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Loader2 } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { defaultTheme } from "@/lib/data";
 
 type ThemeColor = {
   h: string;
@@ -26,11 +34,12 @@ type ThemeColor = {
   l: string;
 };
 
-const defaultTheme: Record<string, ThemeColor> = {
-  background: { h: "0", s: "0%", l: "100%" },
-  foreground: { h: "222.2", s: "84%", l: "4.9%" },
-  primary: { h: "142.1", s: "76.2%", l: "36.3%" },
-  accent: { h: "47.9", s: "95.8%", l: "53.1%" },
+type ThemeValues = {
+  colors: Record<string, ThemeColor>;
+  fonts: {
+    body: string;
+    headline: string;
+  };
 };
 
 const hslSchema = z.object({
@@ -40,15 +49,35 @@ const hslSchema = z.object({
 });
 
 const themeFormSchema = z.object({
-  background: hslSchema,
-  foreground: hslSchema,
-  primary: hslSchema,
-  accent: hslSchema,
+  colors: z.object({
+    background: hslSchema,
+    foreground: hslSchema,
+    card: hslSchema,
+    cardForeground: hslSchema,
+    popover: hslSchema,
+    popoverForeground: hslSchema,
+    primary: hslSchema,
+    primaryForeground: hslSchema,
+    secondary: hslSchema,
+    secondaryForeground: hslSchema,
+    muted: hslSchema,
+    mutedForeground: hslSchema,
+    accent: hslSchema,
+    accentForeground: hslSchema,
+    destructive: hslSchema,
+    destructiveForeground: hslSchema,
+    border: hslSchema,
+    input: hslSchema,
+    ring: hslSchema,
+  }),
+  fonts: z.object({
+    body: z.string().min(1, "Body font is required."),
+    headline: z.string().min(1, "Headline font is required."),
+  })
 });
 
 type ThemeFormValues = z.infer<typeof themeFormSchema>;
 
-// Helper function to convert HSL string values to a HEX color string
 function hslToHex(h: number, s: number, l: number): string {
     l /= 100;
     const a = (s * Math.min(l, 1 - l)) / 100;
@@ -60,7 +89,6 @@ function hslToHex(h: number, s: number, l: number): string {
     return `#${f(0)}${f(8)}${f(4)}`;
 }
 
-// Helper function to convert a HEX color string to an HSL object
 function hexToHsl(hex: string): ThemeColor {
     let r = 0, g = 0, b = 0;
     if (hex.length === 4) {
@@ -121,10 +149,25 @@ export default function ThemeSettingsPage() {
 
   const applyTheme = (data: ThemeFormValues) => {
     const root = document.documentElement;
-    Object.entries(data).forEach(([key, value]) => {
-      root.style.setProperty(`--${key}`, `${value.h} ${value.s} ${value.l}`);
+    const style = document.getElementById('dynamic-theme-style') || document.createElement('style');
+    style.id = 'dynamic-theme-style';
+    
+    let cssText = ':root {';
+    Object.entries(data.colors).forEach(([key, value]) => {
+      // Map component.json keys to CSS variable names
+      const cssVarName = `--${key.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
+      cssText += `${cssVarName}: ${value.h} ${value.s} ${value.l};`;
     });
-  };
+    // Add fonts
+    cssText += `--font-body: "${data.fonts.body}", sans-serif;`;
+    cssText += `--font-headline: "${data.fonts.headline}", sans-serif;`;
+
+    cssText += '}';
+    
+    style.innerHTML = cssText;
+    document.head.appendChild(style);
+};
+
 
   function onSubmit(data: ThemeFormValues) {
     setIsLoading(true);
@@ -133,7 +176,7 @@ export default function ThemeSettingsPage() {
       applyTheme(data);
       toast({
         title: "تم حفظ المظهر بنجاح!",
-        description: "تم تحديث ألوان الموقع.",
+        description: "تم تحديث ألوان وخطوط الموقع.",
       });
       window.location.reload();
     } catch (error) {
@@ -148,11 +191,11 @@ export default function ThemeSettingsPage() {
     }
   }
   
-  const watchedColors = form.watch();
+  const watchedColors = form.watch("colors");
 
-  const handleColorPickerChange = (colorName: keyof ThemeFormValues, hexValue: string) => {
+  const handleColorPickerChange = (colorName: keyof ThemeFormValues['colors'], hexValue: string) => {
     const hslValue = hexToHsl(hexValue);
-    form.setValue(colorName, hslValue, { shouldDirty: true });
+    form.setValue(`colors.${colorName}`, hslValue, { shouldDirty: true });
   };
 
 
@@ -160,13 +203,39 @@ export default function ThemeSettingsPage() {
     return <div>جاري تحميل إعدادات المظهر...</div>;
   }
 
-  const colorFields: (keyof ThemeFormValues)[] = ["background", "foreground", "primary", "accent"];
-  const colorLabels: Record<keyof ThemeFormValues, string> = {
-    background: "الخلفية (Background)",
-    foreground: "النص (Foreground)",
-    primary: "اللون الأساسي (Primary)",
-    accent: "لون التمييز (Accent)",
+  const colorFields: (keyof ThemeFormValues['colors'])[] = [
+    "background", "foreground", "card", "cardForeground", "popover", "popoverForeground", 
+    "primary", "primaryForeground", "secondary", "secondaryForeground", "muted", "mutedForeground",
+    "accent", "accentForeground", "destructive", "destructiveForeground", "border", "input", "ring"
+  ];
+  const colorLabels: Record<string, string> = {
+    background: "الخلفية",
+    foreground: "النص الأساسي",
+    card: "خلفية البطاقة",
+    cardForeground: "نص البطاقة",
+    popover: "خلفية النافذة المنبثقة",
+    popoverForeground: "نص النافذة المنبثقة",
+    primary: "اللون الأساسي",
+    primaryForeground: "نص اللون الأساسي",
+    secondary: "اللون الثانوي",
+    secondaryForeground: "نص اللون الثانوي",
+    muted: "اللون الخافت",
+    mutedForeground: "نص اللون الخافت",
+    accent: "لون التمييز",
+    accentForeground: "نص لون التمييز",
+    destructive: "لون الحذف/الخطأ",
+    destructiveForeground: "نص لون الحذف/الخطأ",
+    border: "لون الحدود",
+    input: "لون حقل الإدخال",
+    ring: "لون حلقة التركيز (Ring)",
   };
+
+  const fontFields: (keyof ThemeFormValues['fonts'])[] = ["body", "headline"];
+  const fontLabels: Record<keyof ThemeFormValues['fonts'], string> = {
+    body: "خط النصوص (Body)",
+    headline: "خط العناوين (Headline)"
+  }
+  const availableFonts = ["Tajawal", "Inter", "Roboto", "Open Sans", "Lato", "Cairo"];
 
 
   return (
@@ -174,7 +243,7 @@ export default function ThemeSettingsPage() {
       <div>
         <h3 className="text-lg font-medium">إدارة المظهر</h3>
         <p className="text-sm text-muted-foreground">
-          قم بتخصيص لوحة الألوان لموقعك لتتناسب مع علامتك التجارية.
+          قم بتخصيص لوحة الألوان والخطوط لموقعك لتتناسب مع علامتك التجارية.
         </p>
       </div>
       <Separator />
@@ -183,12 +252,12 @@ export default function ThemeSettingsPage() {
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
           <Card>
             <CardHeader>
-              <CardTitle>الألوان الأساسية</CardTitle>
+              <CardTitle>لوحة الألوان</CardTitle>
               <CardDescription>
                 تعديل قيم HSL (Hue, Saturation, Lightness) للألوان الرئيسية.
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {colorFields.map((colorName) => {
                   const h = parseFloat(watchedColors[colorName]?.h || '0');
                   const s = parseFloat(watchedColors[colorName]?.s || '0');
@@ -213,7 +282,7 @@ export default function ThemeSettingsPage() {
                       <div className="flex items-center gap-4">
                         <FormField
                           control={form.control}
-                          name={`${colorName}.h`}
+                          name={`colors.${colorName}.h`}
                           render={({ field }) => (
                             <FormItem className="flex-1">
                               <FormLabel>Hue</FormLabel>
@@ -226,7 +295,7 @@ export default function ThemeSettingsPage() {
                         />
                         <FormField
                           control={form.control}
-                          name={`${colorName}.s`}
+                          name={`colors.${colorName}.s`}
                           render={({ field }) => (
                             <FormItem className="flex-1">
                               <FormLabel>Sat</FormLabel>
@@ -239,7 +308,7 @@ export default function ThemeSettingsPage() {
                         />
                         <FormField
                           control={form.control}
-                          name={`${colorName}.l`}
+                          name={`colors.${colorName}.l`}
                           render={({ field }) => (
                             <FormItem className="flex-1">
                               <FormLabel>Light</FormLabel>
@@ -256,6 +325,42 @@ export default function ThemeSettingsPage() {
                 })}
             </CardContent>
           </Card>
+          
+           <Card>
+            <CardHeader>
+              <CardTitle>الخطوط</CardTitle>
+              <CardDescription>
+                اختر الخطوط الرئيسية للموقع.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {fontFields.map((fontName) => (
+                <FormField
+                  key={fontName}
+                  control={form.control}
+                  name={`fonts.${fontName}`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{fontLabels[fontName]}</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="اختر خطًا" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {availableFonts.map(font => (
+                            <SelectItem key={font} value={font}>{font}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              ))}
+            </CardContent>
+          </Card>
 
           <Button type="submit" disabled={isLoading}>
             {isLoading && <Loader2 className="ml-2 h-4 w-4 animate-spin" />}
@@ -266,3 +371,5 @@ export default function ThemeSettingsPage() {
     </div>
   );
 }
+
+    

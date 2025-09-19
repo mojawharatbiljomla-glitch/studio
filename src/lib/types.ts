@@ -104,3 +104,40 @@ export type LinkSettings = {
   footerLinks: FooterLinkSection[];
   socialLinks: SocialLink[];
 };
+
+export type ThemeColor = {
+  h: string;
+  s: string;
+  l: string;
+};
+
+export type ThemeSettings = {
+  colors: {
+    background: ThemeColor;
+    foreground: ThemeColor;
+    card: ThemeColor;
+    cardForeground: ThemeColor;
+    popover: ThemeColor;
+    popoverForeground: ThemeColor;
+    primary: ThemeColor;
+    primaryForeground: ThemeColor;
+    secondary: ThemeColor;
+    secondaryForeground: ThemeColor;
+    muted: ThemeColor;
+    mutedForeground: ThemeColor;
+    accent: ThemeColor;
+    accentForeground: ThemeColor;
+    destructive: ThemeColor;
+    destructiveForeground: ThemeColor;
+    border: ThemeColor;
+    input: ThemeColor;
+    ring: ThemeColor;
+  };
+  fonts: {
+    body: string;
+    headline: string;
+  };
+};
+
+
+    

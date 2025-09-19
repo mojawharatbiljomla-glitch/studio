@@ -1,6 +1,6 @@
 
 
-import type { Product, Order, Customer, HomePageSettings, LinkSettings } from '@/lib/types';
+import type { Product, Order, Customer, HomePageSettings, LinkSettings, ThemeSettings } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const findImage = (id: string) => {
@@ -195,9 +195,39 @@ export const defaultLinkSettings: LinkSettings = {
     { title: "الدعم", links: [{ href: "#", label: "اتصل بنا" }, { href: "#", label: "الأسئلة الشائعة" }, { href: "#", label: "سياسة الإرجاع" }] },
   ],
   socialLinks: [
-    { id: "facebook", name: "Facebook", href: "#", icon: '<svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.04C6.5 2.04 2 6.53 2 12.06C2 17.06 5.66 21.21 10.44 21.96V14.96H7.9V12.06H10.44V9.85C10.44 7.32 11.93 5.96 14.22 5.96C15.31 5.96 16.45 6.15 16.45 6.15V8.62H15.19C13.95 8.62 13.56 9.39 13.56 10.18V12.06H16.34L15.89 14.96H13.56V21.96C18.34 21.21 22 17.06 22 12.06C22 6.53 17.5 2.04 12 2.04Z" /></svg>' },
-    { id: "whatsapp", name: "Whatsapp", href: "#", icon: '<svg fill="currentColor" stroke="currentColor" stroke-width="0" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>' },
-    { id: "instagram", name: "Instagram", href: "#", icon: '<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg>' },
-    { id: "telegram", name: "Telegram", href: "#", icon: '<svg fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12a12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.17.91-.494 1.208-.822 1.23-.696.047-1.225-.46-1.89-1.056-1.017-.9-1.59-1.449-2.573-2.345-.994-.905-.275-1.4.183-1.85.128-.12.282-.276.436-.42zM12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.94 7.11l-1.45 6.54c-.14.65-.54.81-1.07.5l-2.93-2.15-1.42 1.37c-.16.16-.29.28-.56.28l.21-3 4.54-4.14c.2-.18-.04-.28-.3-.12z" /></svg>' },
+    { id: "facebook", name: "Facebook", href: "#", icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>' },
+    { id: "whatsapp", name: "Whatsapp", href: "#", icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>' },
+    { id: "instagram", name: "Instagram", href: "#", icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>' },
+    { id: "telegram", name: "Telegram", href: "#", icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>' },
   ]
 };
+
+export const defaultTheme: ThemeSettings = {
+  colors: {
+    background: { h: "0", s: "0%", l: "100%" },
+    foreground: { h: "222.2", s: "84%", l: "4.9%" },
+    card: { h: "0", s: "0%", l: "100%" },
+    cardForeground: { h: "222.2", s: "84%", l: "4.9%" },
+    popover: { h: "0", s: "0%", l: "100%" },
+    popoverForeground: { h: "222.2", s: "84%", l: "4.9%" },
+    primary: { h: "142.1", s: "76.2%", l: "36.3%" },
+    primaryForeground: { h: "355.7", s: "100%", l: "97.3%" },
+    secondary: { h: "210", s: "40%", l: "96.1%" },
+    secondaryForeground: { h: "222.2", s: "47.4%", l: "11.2%" },
+    muted: { h: "210", s: "40%", l: "96.1%" },
+    mutedForeground: { h: "215.4", s: "16.3%", l: "46.9%" },
+    accent: { h: "210", s: "40%", l: "96.1%" },
+    accentForeground: { h: "222.2", s: "47.4%", l: "11.2%" },
+    destructive: { h: "0", s: "84.2%", l: "60.2%" },
+    destructiveForeground: { h: "210", s: "40%", l: "98%" },
+    border: { h: "214.3", s: "31.8%", l: "91.4%" },
+    input: { h: "214.3", s: "31.8%", l: "91.4%" },
+    ring: { h: "142.1", s: "76.2%", l: "36.3%" },
+  },
+  fonts: {
+    body: "Tajawal",
+    headline: "Tajawal",
+  }
+}
+
+    
