@@ -2,8 +2,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DollarSign, ShoppingCart, Users, Activity } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { DollarSign, ShoppingCart, Users, Activity, Eye, CardDescription } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
@@ -96,6 +96,23 @@ function DashboardSkeleton() {
 export default function DashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [liveVisitors, setLiveVisitors] = useState(0);
+
+  useEffect(() => {
+    // Simulate live visitor count
+    const initialVisitors = Math.floor(Math.random() * 20) + 5;
+    setLiveVisitors(initialVisitors);
+
+    const interval = setInterval(() => {
+      setLiveVisitors(prev => {
+        const change = Math.floor(Math.random() * 5) - 2; // Change between -2 and +2
+        const newCount = prev + change;
+        return newCount < 3 ? 3 : newCount; // Ensure it doesn't go below 3
+      });
+    }, 3000); // Update every 3 seconds
+
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     const calculateStats = () => {
@@ -107,6 +124,15 @@ export default function DashboardPage() {
       
       if (!orders) {
         setLoading(false);
+        setStats({
+          totalRevenue: 0,
+          totalSales: 0,
+          newCustomers: 0,
+          activeOrders: 0,
+          recentOrders: [],
+          topProducts: [],
+          recentCustomers: [],
+        });
         return;
       }
 
@@ -125,10 +151,9 @@ export default function DashboardPage() {
       const recentOrders = [...orders].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 5);
 
       const productSales: { [key: string]: number } = {};
-        orders.forEach(order => {
-        const items = order.items || [];
+      orders.forEach(order => {
         // Ensure items is an array before calling forEach
-        const itemsArray = Array.isArray(items) ? items : Object.values(items);
+        const itemsArray = Array.isArray(order.items) ? order.items : (order.items ? Object.values(order.items) : []);
         itemsArray.forEach(item => {
             if (item && item.id) { // Ensure item and item.id exist
                  productSales[item.id] = (productSales[item.id] || 0) + item.quantity;
@@ -174,7 +199,8 @@ export default function DashboardPage() {
       setLoading(false);
     };
 
-    calculateStats();
+    // Delay calculation slightly to ensure localStorage is available on client
+    setTimeout(calculateStats, 50);
   }, []);
 
   if (loading || !stats) {
@@ -185,7 +211,7 @@ export default function DashboardPage() {
     { title: "إجمالي الإيرادات", value: `${stats.totalRevenue.toFixed(2)} د.م.`, icon: <DollarSign className="h-4 w-4 text-muted-foreground" /> },
     { title: "إجمالي المبيعات", value: `+${stats.totalSales}`, icon: <ShoppingCart className="h-4 w-4 text-muted-foreground" /> },
     { title: "العملاء", value: `+${stats.newCustomers}`, icon: <Users className="h-4 w-4 text-muted-foreground" /> },
-    { title: "الطلبات النشطة", value: `${stats.activeOrders}`, icon: <Activity className="h-4 w-4 text-muted-foreground" /> },
+    { title: "زوار الآن", value: `${liveVisitors}`, icon: <Eye className="h-4 w-4 text-muted-foreground" /> },
   ];
 
   return (
@@ -227,7 +253,7 @@ export default function DashboardPage() {
                 {stats.recentOrders.length > 0 ? stats.recentOrders.map((order) => (
                   <TableRow key={order.id}>
                     <TableCell>
-                      <div className="font-medium">{order.customer}</div>
+                      <div className="font-medium">{order.customerDetails?.name}</div>
                       <div className="hidden text-sm text-muted-foreground md:inline">
                         {order.customerDetails?.phone}
                       </div>
