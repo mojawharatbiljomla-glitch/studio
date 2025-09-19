@@ -13,7 +13,7 @@ export default function EditProductPage() {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const params = useParams();
-  const id = params.id as string;
+  const id = params ? (params.id as string) : undefined;
 
   useEffect(() => {
     if (!id) return;
