@@ -13,9 +13,9 @@ export default function EditProductPage() {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const params = useParams();
-  const id = params ? (params.id as string) : undefined;
 
   useEffect(() => {
+    const id = params ? (params.id as string) : undefined;
     if (!id) return;
     const storedProducts = localStorage.getItem("jomlaProProducts");
     const allProducts = storedProducts ? JSON.parse(storedProducts) : initialProducts;
@@ -28,7 +28,7 @@ export default function EditProductPage() {
        notFound();
     }
     setLoading(false);
-  }, [id]);
+  }, [params]);
 
   if (loading) {
      return (
