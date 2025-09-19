@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -32,8 +33,8 @@ export default function Home() {
   }
 
   return (
-    <>
-      <section className="relative w-full h-[60vh] md:h-[70vh]">
+    <div className="bg-background">
+      <section className="relative w-full h-[70vh] text-white">
         {heroImage && (
           <Image
             src={heroImage.imageUrl}
@@ -44,15 +45,15 @@ export default function Home() {
             data-ai-hint={heroImage.imageHint}
           />
         )}
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="relative container h-full flex flex-col items-center justify-center text-center text-white">
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-black/20" />
+        <div className="relative container h-full flex flex-col items-center justify-center text-center">
+          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight drop-shadow-lg">
             {hero.title}
           </h1>
-          <p className="mt-4 max-w-2xl text-lg md:text-xl text-primary-foreground/80">
+          <p className="mt-4 max-w-3xl text-lg md:text-xl text-primary-foreground/90 drop-shadow-md">
             {hero.subtitle}
           </p>
-          <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
+          <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90 transition-transform hover:scale-105">
             <Link href="/products">
               {hero.ctaText}
               <ArrowLeft className="h-5 w-5 mr-2" />
@@ -61,19 +62,19 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-16 bg-background">
+      <section className="py-20 bg-secondary/50">
         <div className="container">
-          <div className="text-center">
-            <h2 className="text-3xl font-bold">منتجات مميزة</h2>
-            <p className="mt-2 text-muted-foreground">تشكيلة من أفضل منتجاتنا مبيعًا.</p>
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground">منتجات مميزة</h2>
+            <p className="mt-3 text-lg text-muted-foreground max-w-2xl mx-auto">تشكيلة من أفضل منتجاتنا مبيعًا والتي يثق بها عملاؤنا.</p>
           </div>
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {featuredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
           <div className="text-center mt-12">
-            <Button asChild variant="outline">
+            <Button asChild variant="outline" size="lg" className="transition-transform hover:scale-105">
               <Link href="/products">
                 عرض كل المنتجات
                 <ArrowLeft className="h-4 w-4 mr-2" />
@@ -83,27 +84,27 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-16 bg-card">
+      <section className="py-20 bg-background">
         <div className="container">
-          <div className="text-center">
-            <h2 className="text-3xl font-bold">{benefitsSection.title}</h2>
-            <p className="mt-2 text-muted-foreground">{benefitsSection.subtitle}</p>
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground">{benefitsSection.title}</h2>
+            <p className="mt-3 text-lg text-muted-foreground max-w-2xl mx-auto">{benefitsSection.subtitle}</p>
           </div>
           <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
             {benefits.map((benefit, index) => (
-              <div key={index} className="text-center p-6 border rounded-lg hover:shadow-md transition-shadow">
-                <div className="flex justify-center mb-4">
-                    {index === 0 && <Package className="h-8 w-8 text-primary" />}
-                    {index === 1 && <Truck className="h-8 w-8 text-primary" />}
-                    {index === 2 && <ShieldCheck className="h-8 w-8 text-primary" />}
+              <div key={index} className="text-center p-8 bg-card border rounded-xl shadow-sm hover:shadow-lg hover:-translate-y-2 transition-all duration-300">
+                <div className="flex justify-center items-center h-16 w-16 bg-primary/10 text-primary rounded-full mx-auto mb-6">
+                    {index === 0 && <Package className="h-8 w-8" />}
+                    {index === 1 && <Truck className="h-8 w-8" />}
+                    {index === 2 && <ShieldCheck className="h-8 w-8" />}
                 </div>
-                <h3 className="text-xl font-semibold">{benefit.title}</h3>
+                <h3 className="text-xl font-semibold text-foreground">{benefit.title}</h3>
                 <p className="mt-2 text-muted-foreground">{benefit.description}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }
