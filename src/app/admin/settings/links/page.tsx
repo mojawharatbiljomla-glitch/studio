@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useEffect, useState } from 'react';
-import { useForm, useFieldArray, useFormContext } from "react-hook-form";
+import { useEffect, useState, useMemo } from 'react';
+import { useForm, useFieldArray, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
@@ -18,8 +18,8 @@ import {
 import { toast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Loader2, PlusCircle, X } from 'lucide-react';
-import type { LinkSettings } from '@/lib/types';
+import { Loader2, PlusCircle, X, Facebook, Instagram, Send } from 'lucide-react';
+import type { LinkSettings, SocialLink } from '@/lib/types';
 import { defaultLinkSettings } from '@/lib/data';
 import { useRouter } from 'next/navigation';
 
@@ -33,12 +33,40 @@ const footerLinkSectionSchema = z.object({
   links: z.array(navLinkSchema),
 });
 
+const socialLinkSchema = z.object({
+  name: z.enum(["facebook", "whatsapp", "instagram", "telegram"]),
+  href: z.string().min(1, "رابط URL مطلوب."),
+})
+
 const linkSettingsSchema = z.object({
   headerLinks: z.array(navLinkSchema),
   footerLinks: z.array(footerLinkSectionSchema),
+  socialLinks: z.array(socialLinkSchema),
 });
 
 type LinkSettingsFormValues = z.infer<typeof linkSettingsSchema>;
+
+const socialIcons = {
+    facebook: Facebook,
+    instagram: Instagram,
+    telegram: Send,
+    whatsapp: (props: any) => (
+      <svg
+        {...props}
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+      </svg>
+    ),
+  };
 
 export default function LinkSettingsPage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -50,6 +78,7 @@ export default function LinkSettingsPage() {
     defaultValues: defaultLinkSettings,
     mode: "onChange",
   });
+  
 
   useEffect(() => {
     const storedSettings = localStorage.getItem('linkSettings');
@@ -69,6 +98,11 @@ export default function LinkSettingsPage() {
     name: "footerLinks",
   });
 
+  const { fields: socialFields } = useFieldArray({
+      control: form.control,
+      name: "socialLinks"
+  })
+
   function onSubmit(data: LinkSettingsFormValues) {
     setIsLoading(true);
     try {
@@ -77,8 +111,7 @@ export default function LinkSettingsPage() {
             title: "تم حفظ الإعدادات بنجاح!",
             description: "تم تحديث روابط الموقع.",
         });
-        // Force a full page reload to reflect changes
-        window.location.reload();
+         window.location.reload();
     } catch (error) {
         console.error("Failed to save settings to localStorage", error);
         toast({
@@ -100,12 +133,12 @@ export default function LinkSettingsPage() {
       <div>
         <h3 className="text-lg font-medium">إدارة الروابط</h3>
         <p className="text-sm text-muted-foreground">
-          قم بتعديل روابط التصفح في الهيدر والفوتر.
+          قم بتعديل روابط التصفح في الهيدر والفوتر وروابط التواصل الاجتماعي.
         </p>
       </div>
       <Separator />
 
-      <Form {...form}>
+      <FormProvider {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
           <Card>
             <CardHeader>
@@ -183,20 +216,50 @@ export default function LinkSettingsPage() {
             </CardContent>
           </Card>
           
+          <Card>
+            <CardHeader>
+                <CardTitle>روابط التواصل الاجتماعي</CardTitle>
+                <CardDescription>أدخل الروابط الكاملة لصفحاتك على وسائل التواصل الاجتماعي.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {socialFields.map((field, index) => {
+                    const SocialIcon = socialIcons[field.name as keyof typeof socialIcons];
+                    return (
+                        <FormField
+                            key={field.id}
+                            control={form.control}
+                            name={`socialLinks.${index}.href`}
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel className="capitalize flex items-center gap-2">
+                                        <SocialIcon className="h-5 w-5" />
+                                        {field.name}
+                                    </FormLabel>
+                                    <FormControl>
+                                        <Input {...field} placeholder={`https://${field.name}.com/yourpage`} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    );
+                })}
+            </CardContent>
+          </Card>
 
           <Button type="submit" disabled={isLoading}>
             {isLoading && <Loader2 className="ml-2 h-4 w-4 animate-spin" />}
             حفظ التغييرات
           </Button>
         </form>
-      </Form>
+      </FormProvider>
     </div>
   );
 }
 
 
 function FooterLinksArray({ sectionIndex }: { sectionIndex: number }) {
-  const { control } = useFormContext();
+  const { control } = useForm<LinkSettingsFormValues>();
   const { fields, append, remove } = useFieldArray({
     control,
     name: `footerLinks.${sectionIndex}.links`,
@@ -240,5 +303,3 @@ function FooterLinksArray({ sectionIndex }: { sectionIndex: number }) {
     </div>
   );
 }
-
-    

@@ -193,4 +193,10 @@ export const defaultLinkSettings: LinkSettings = {
     { title: "المنتجات", links: [{ href: "/products", label: "كل المنتجات" }, { href: "#", label: "العروض" }, { href: "#", label: "الجديد" }] },
     { title: "الدعم", links: [{ href: "#", label: "اتصل بنا" }, { href: "#", label: "الأسئلة الشائعة" }, { href: "#", label: "سياسة الإرجاع" }] },
   ],
+  socialLinks: [
+    { name: "facebook", href: "#" },
+    { name: "whatsapp", href: "#" },
+    { name: "instagram", href: "#" },
+    { name: "telegram", href: "#" },
+  ]
 };

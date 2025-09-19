@@ -87,6 +87,11 @@ export type NavLink = {
   label: string;
 };
 
+export type SocialLink = {
+  name: "facebook" | "whatsapp" | "instagram" | "telegram";
+  href: string;
+}
+
 export type FooterLinkSection = {
   title: string;
   links: NavLink[];
@@ -95,5 +100,5 @@ export type FooterLinkSection = {
 export type LinkSettings = {
   headerLinks: NavLink[];
   footerLinks: FooterLinkSection[];
+  socialLinks: SocialLink[];
 };
-
