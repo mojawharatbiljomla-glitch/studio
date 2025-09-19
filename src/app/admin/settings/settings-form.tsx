@@ -25,6 +25,8 @@ const settingsFormSchema = z.object({
     .number()
     .min(0, "القيمة يجب أن تكون موجبة."),
   googleAnalyticsId: z.string().optional(),
+  facebookPixelId: z.string().optional(),
+  adsenseClientId: z.string().optional(),
 })
 
 type SettingsFormValues = z.infer<typeof settingsFormSchema>
@@ -32,6 +34,8 @@ type SettingsFormValues = z.infer<typeof settingsFormSchema>
 const defaultValues: Partial<SettingsFormValues> = {
   minimumOrderValue: 300,
   googleAnalyticsId: "",
+  facebookPixelId: "",
+  adsenseClientId: "",
 }
 
 export function SettingsForm() {
@@ -114,21 +118,53 @@ export function SettingsForm() {
 
         <Card>
             <CardHeader>
-                <CardTitle>تحليلات جوجل (Google Analytics)</CardTitle>
-                <CardDescription>أدخل معرف القياس الخاص بك في Google Analytics (مثال: G-XXXXXXXXXX).</CardDescription>
+                <CardTitle>التتبع والإعلانات</CardTitle>
+                <CardDescription>إدارة أكواد التتبع والخدمات الإعلانية الخارجية.</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-6">
                 <FormField
                 control={form.control}
                 name="googleAnalyticsId"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>معرف القياس</FormLabel>
+                    <FormLabel>معرف قياس Google Analytics</FormLabel>
                     <FormControl>
                         <Input placeholder="G-XXXXXXXXXX" {...field} />
                     </FormControl>
                     <FormDescription>
                         سيؤدي هذا إلى تمكين تتبع تحليلات جوجل على موقعك.
+                    </FormDescription>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                 <FormField
+                control={form.control}
+                name="facebookPixelId"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>معرف Facebook Pixel</FormLabel>
+                    <FormControl>
+                        <Input placeholder="أدخل معرف البيكسل هنا" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                        لتتبع التحويلات من إعلانات فيسبوك.
+                    </FormDescription>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                 <FormField
+                control={form.control}
+                name="adsenseClientId"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>معرف عميل Google AdSense</FormLabel>
+                    <FormControl>
+                        <Input placeholder="ca-pub-xxxxxxxxxxxxxxxx" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                       لربط موقعك مع جوجل أدسنس وعرض الإعلانات.
                     </FormDescription>
                     <FormMessage />
                     </FormItem>

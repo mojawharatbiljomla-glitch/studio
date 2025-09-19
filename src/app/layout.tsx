@@ -5,7 +5,7 @@ import { CartProvider } from '@/context/cart-context';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { ThemeProvider } from '@/context/theme-provider';
-import { GoogleAnalytics } from '@/components/google-analytics';
+import { SiteScripts } from '@/components/site-scripts';
 
 export const metadata: Metadata = {
   title: 'JomlaPro - تجارتك بالجملة تبدأ من هنا',
@@ -23,6 +23,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Amiri:wght@400;700&family=Cairo:wght@400;700&family=Changa:wght@400;700&family=El+Messiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;700&family=Inter:wght@400;700&family=Lato:wght@400;700&family=Open+Sans:wght@400;700&family=Roboto:wght@400;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet" />
+        <SiteScripts />
       </head>
       <body className="font-body antialiased">
         <ThemeProvider>
@@ -35,7 +36,6 @@ export default function RootLayout({
             <Toaster />
           </CartProvider>
         </ThemeProvider>
-        <GoogleAnalytics />
       </body>
     </html>
   );
