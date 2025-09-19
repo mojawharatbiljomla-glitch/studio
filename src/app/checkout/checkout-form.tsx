@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useTransition } from "react";
@@ -14,6 +15,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader2, Info, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { requestOrderException, placeOrder } from "./actions";
+import { useRouter } from "next/navigation";
 
 const formSchema = z.object({
   name: z.string().min(2, "الاسم مطلوب"),
@@ -25,9 +27,13 @@ const formSchema = z.object({
   }),
 });
 
+type CheckoutFormValues = z.infer<typeof formSchema>;
+
+
 export function CheckoutForm() {
-  const { cartTotal, totalItems, clearCart } = useCart();
+  const { cartItems, cartTotal, totalItems, clearCart } = useCart();
   const { toast } = useToast();
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [isAiPending, startAiTransition] = useTransition();
 
@@ -52,9 +58,18 @@ export function CheckoutForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  function onSubmit(values: CheckoutFormValues) {
     startTransition(async () => {
-      const result = await placeOrder(cartTotal, exceptionState.granted);
+      const result = await placeOrder({
+        customerDetails: values,
+        cart: {
+          items: cartItems,
+          total: cartTotal,
+          itemCount: totalItems,
+        },
+        exceptionGranted: exceptionState.granted
+      });
+
       if (result.success) {
         toast({
           title: "تم تأكيد الطلب!",
@@ -62,6 +77,8 @@ export function CheckoutForm() {
         });
         clearCart();
         form.reset();
+        // Redirect to a success page or home
+        router.push(`/`); 
       } else {
         toast({
           variant: "destructive",
@@ -142,8 +159,8 @@ export function CheckoutForm() {
                           <FormLabel className="font-normal flex-grow">الدفع عند الاستلام</FormLabel>
                         </FormItem>
                         <FormItem className="flex items-center space-x-3 space-y-0 p-4 border rounded-md has-[:checked]:border-primary">
-                          <FormControl><RadioGroupItem value="card" /></FormControl>
-                          <FormLabel className="font-normal flex-grow">بطاقة بنكية (قريباً)</FormLabel>
+                          <FormControl><RadioGroupItem value="card" disabled /></FormControl>
+                          <FormLabel className="font-normal flex-grow text-muted-foreground">بطاقة بنكية (قريباً)</FormLabel>
                         </FormItem>
                       </RadioGroup>
                     </FormControl>
@@ -201,3 +218,5 @@ export function CheckoutForm() {
     </Form>
   );
 }
+
+    

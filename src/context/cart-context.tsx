@@ -1,8 +1,10 @@
+
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode, useMemo } from 'react';
-import type { CartItem, Product } from '@/lib/types';
+import type { CartItem, Product, Order } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast"
+import { orders as initialOrders } from '@/lib/data';
 
 interface CartContextType {
   cartItems: CartItem[];
@@ -29,6 +31,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (storedCart) {
         setCartItems(JSON.parse(storedCart));
       }
+      
+      // Initialize orders in localStorage if not present
+      const storedOrders = localStorage.getItem('jomlaProOrders');
+      if (!storedOrders) {
+          localStorage.setItem('jomlaProOrders', JSON.stringify(initialOrders));
+      }
+
     } catch (error) {
       console.error("Failed to parse cart from localStorage", error);
       setCartItems([]);
@@ -87,6 +96,30 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const clearCart = () => {
+     // This is a workaround to simulate the order being created.
+    // In a real app this would be handled server-side.
+    if (typeof window !== 'undefined') {
+        const storedOrders = localStorage.getItem('jomlaProOrders');
+        const allOrders: Order[] = storedOrders ? JSON.parse(storedOrders) : [];
+        
+        const lastPlacedOrder = localStorage.getItem('lastPlacedOrderDetails');
+        if(lastPlacedOrder){
+            const orderDetails = JSON.parse(lastPlacedOrder);
+
+            const newOrder: Order = {
+                id: `ORD${Date.now()}`,
+                customer: orderDetails.customerDetails.name,
+                date: new Date().toISOString().split('T')[0],
+                total: orderDetails.cart.total,
+                status: 'جديد',
+                items: orderDetails.cart.itemCount,
+            };
+
+            allOrders.unshift(newOrder);
+            localStorage.setItem('jomlaProOrders', JSON.stringify(allOrders));
+            localStorage.removeItem('lastPlacedOrderDetails');
+        }
+    }
     setCartItems([]);
   };
 
@@ -119,3 +152,5 @@ export function useCart() {
   }
   return context;
 }
+
+    
