@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -19,7 +20,7 @@ import { toast } from "@/hooks/use-toast"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import type { Product, ProductImage } from "@/lib/types"
-import { products } from "@/lib/data"
+import { products as initialProducts } from "@/lib/data"
 import { useRouter } from "next/navigation"
 import { Loader2, Upload, X } from "lucide-react"
 import Image from "next/image"
@@ -109,19 +110,21 @@ export function ProductForm({ product }: ProductFormProps) {
   function onSubmit(data: ProductFormValues) {
     setIsLoading(true);
 
-    // Simulate API call to save data
-    setTimeout(() => {
+    try {
+      const storedProductsRaw = localStorage.getItem("jomlaProProducts");
+      let allProducts: Product[] = storedProductsRaw ? JSON.parse(storedProductsRaw) : initialProducts;
+
       if (product) {
-        // Update existing product in the mock data
-        const productIndex = products.findIndex(p => p.id === product.id);
+        // Update existing product
+        const productIndex = allProducts.findIndex(p => p.id === product.id);
         if (productIndex !== -1) {
-          products[productIndex] = { 
-            ...products[productIndex], 
+          allProducts[productIndex] = { 
+            ...allProducts[productIndex], 
             ...data,
           };
         }
       } else {
-        // Create new product in the mock data
+        // Create new product
         const newProduct: Product = {
           ...data,
           id: `prod-${Date.now()}`,
@@ -131,22 +134,29 @@ export function ProductForm({ product }: ProductFormProps) {
           weight: data.weight || 0,
           images: data.images.map(img => ({...img, hint: img.hint || ''}))
         };
-        products.unshift(newProduct); // Add to the beginning of the array
+        allProducts.unshift(newProduct);
       }
+      
+      localStorage.setItem("jomlaProProducts", JSON.stringify(allProducts));
 
       toast({
           title: product ? "تم تحديث المنتج بنجاح!" : "تم إنشاء المنتج بنجاح!",
           description: `تم حفظ بيانات المنتج: ${data.name}.`,
       });
       
+      // Navigate to products page
+      router.push('/admin/products');
+
+    } catch (error) {
+      console.error("Failed to save product to localStorage", error);
+      toast({
+        title: "حدث خطأ!",
+        description: "لم نتمكن من حفظ المنتج. يرجى المحاولة مرة أخرى.",
+        variant: "destructive"
+      })
+    } finally {
       setIsLoading(false);
-      
-      // Force a hard navigation to the products page to bypass cache
-      const url = `/admin/products?refresh=true&t=${Date.now()}`;
-      window.location.href = url;
-
-
-    }, 1500);
+    }
   }
 
   return (
@@ -347,5 +357,3 @@ export function ProductForm({ product }: ProductFormProps) {
     </Form>
   )
 }
-
-    

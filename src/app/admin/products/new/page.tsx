@@ -1,6 +1,8 @@
-import { ProductForm } from "../product-form";
-import { Separator } from "@/components/ui/separator"
 
+"use client";
+
+import { ProductForm } from "../product-form";
+import { Separator } from "@/components/ui/separator";
 
 export default function NewProductPage() {
   return (
@@ -14,7 +16,5 @@ export default function NewProductPage() {
       <Separator className="mb-8" />
       <ProductForm />
     </div>
-  )
+  );
 }
-
-export const dynamic = 'force-dynamic';

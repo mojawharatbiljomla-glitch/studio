@@ -1,14 +1,48 @@
-"use client"
+
+"use client";
+import { useEffect, useState } from "react";
 import { ProductForm } from "../../product-form";
-import { Separator } from "@/components/ui/separator"
-import { products } from "@/lib/data"
-import { notFound } from "next/navigation"
+import { Separator } from "@/components/ui/separator";
+import { products as initialProducts } from "@/lib/data";
+import type { Product } from "@/lib/types";
+import { notFound, useRouter } from "next/navigation";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function EditProductPage({ params }: { params: { id: string } }) {
-  const product = products.find(p => p.id === params.id);
+  const [product, setProduct] = useState<Product | undefined>(undefined);
+  const [loading, setLoading] = useState(true);
+  const router = useRouter();
+
+  useEffect(() => {
+    const storedProducts = localStorage.getItem("jomlaProProducts");
+    const allProducts = storedProducts ? JSON.parse(storedProducts) : initialProducts;
+    const productToEdit = allProducts.find((p: Product) => p.id === params.id);
+    
+    if (productToEdit) {
+      setProduct(productToEdit);
+    } else {
+       // If product not found, it's a 404
+       notFound();
+    }
+    setLoading(false);
+  }, [params.id]);
+
+  if (loading) {
+     return (
+      <div className="container mx-auto py-10">
+         <div className="space-y-4">
+          <Skeleton className="h-8 w-1/2" />
+          <Skeleton className="h-4 w-3/4" />
+          <Separator className="my-8" />
+          <Skeleton className="h-96 w-full" />
+        </div>
+      </div>
+    );
+  }
 
   if (!product) {
-    notFound();
+    // This will be handled by notFound() in useEffect, but as a fallback
+    return notFound();
   }
 
   return (
@@ -22,5 +56,5 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
       <Separator className="mb-8" />
       <ProductForm product={product} />
     </div>
-  )
+  );
 }
