@@ -1,14 +1,25 @@
+
+"use client";
+
+import React, { useState, useEffect } from 'react';
 import Link from "next/link";
 import { JomlaProLogo } from "./jomla-pro-logo";
 import { Button } from "./ui/button";
+import type { LinkSettings } from '@/lib/types';
+import { defaultLinkSettings } from '@/lib/data';
 
-const footerLinks = [
-  { title: "الشركة", links: [{ href: "#", label: "من نحن" }, { href: "#", label: "وظائف" }, { href: "#", label: "الصحافة" }] },
-  { title: "المنتجات", links: [{ href: "/products", label: "كل المنتجات" }, { href: "#", label: "العروض" }, { href: "#", label: "الجديد" }] },
-  { title: "الدعم", links: [{ href: "#", label: "اتصل بنا" }, { href: "#", label: "الأسئلة الشائعة" }, { href: "#", label: "سياسة الإرجاع" }] },
-];
 
 export function Footer() {
+  const [links, setLinks] = useState<LinkSettings['footerLinks']>(defaultLinkSettings.footerLinks);
+  
+  useEffect(() => {
+    const storedSettings = localStorage.getItem('linkSettings');
+    if (storedSettings) {
+      const parsedSettings: LinkSettings = JSON.parse(storedSettings);
+      setLinks(parsedSettings.footerLinks);
+    }
+  }, []);
+
   return (
     <footer className="border-t bg-card">
       <div className="container py-12">
@@ -21,7 +32,7 @@ export function Footer() {
               منصة التجارة بالجملة الرائدة في المغرب.
             </p>
           </div>
-          {footerLinks.map((section) => (
+          {links.map((section) => (
             <div key={section.title}>
               <h3 className="font-bold mb-4">{section.title}</h3>
               <ul className="space-y-2">

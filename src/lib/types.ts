@@ -1,4 +1,5 @@
 
+
 export type ProductImage = {
   id: string;
   url: string;
@@ -80,3 +81,19 @@ export type HomePageSettings = {
     description: string;
   }[];
 };
+
+export type NavLink = {
+  href: string;
+  label: string;
+};
+
+export type FooterLinkSection = {
+  title: string;
+  links: NavLink[];
+};
+
+export type LinkSettings = {
+  headerLinks: NavLink[];
+  footerLinks: FooterLinkSection[];
+};
+

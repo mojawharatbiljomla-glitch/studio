@@ -1,4 +1,5 @@
-import type { Product, Order, Customer, HomePageSettings } from '@/lib/types';
+
+import type { Product, Order, Customer, HomePageSettings, LinkSettings } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const findImage = (id: string) => {
@@ -179,5 +180,17 @@ export const defaultHomePageSettings: HomePageSettings = {
       title: 'جودة عالية مضمونة',
       description: 'جميع منتجاتنا مختارة بعناية لتلبية أعلى معايير الجودة.',
     },
+  ],
+};
+
+export const defaultLinkSettings: LinkSettings = {
+  headerLinks: [
+    { href: "/", label: "الرئيسية" },
+    { href: "/products", label: "المنتجات" },
+  ],
+  footerLinks: [
+    { title: "الشركة", links: [{ href: "#", label: "من نحن" }, { href: "#", label: "وظائف" }, { href: "#", label: "الصحافة" }] },
+    { title: "المنتجات", links: [{ href: "/products", label: "كل المنتجات" }, { href: "#", label: "العروض" }, { href: "#", label: "الجديد" }] },
+    { title: "الدعم", links: [{ href: "#", label: "اتصل بنا" }, { href: "#", label: "الأسئلة الشائعة" }, { href: "#", label: "سياسة الإرجاع" }] },
   ],
 };

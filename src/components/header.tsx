@@ -1,5 +1,7 @@
+
 "use client";
 
+import React, { useState, useEffect } from 'react';
 import Link from "next/link";
 import { Search, ShoppingCart, Menu, UserCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,15 +10,20 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { JomlaProLogo } from "./jomla-pro-logo";
 import { CartSheet } from "./cart-sheet";
 import { useCart } from "@/context/cart-context";
-
-const navLinks = [
-  { href: "/", label: "الرئيسية" },
-  { href: "/products", label: "المنتجات" },
-  // The admin link is now handled by the login button
-];
+import type { LinkSettings } from '@/lib/types';
+import { defaultLinkSettings } from '@/lib/data';
 
 export function Header() {
   const { totalItems, isClient } = useCart();
+  const [links, setLinks] = useState<LinkSettings['headerLinks']>(defaultLinkSettings.headerLinks);
+
+  useEffect(() => {
+    const storedSettings = localStorage.getItem('linkSettings');
+    if (storedSettings) {
+      const parsedSettings: LinkSettings = JSON.parse(storedSettings);
+      setLinks(parsedSettings.headerLinks);
+    }
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -36,7 +43,7 @@ export function Header() {
             </SheetTrigger>
             <SheetContent side="right" className="w-[300px] sm:w-[400px]">
               <nav className="flex flex-col gap-4 mt-8">
-                {navLinks.map((link) => (
+                {links.map((link) => (
                   <Link
                     key={link.href}
                     href={link.href}
@@ -55,7 +62,7 @@ export function Header() {
             <JomlaProLogo className="h-8 w-auto" />
           </Link>
           <nav className="hidden md:flex md:gap-4">
-            {navLinks.map((link) => (
+            {links.map((link) => (
               <Button key={link.href} variant="link" asChild>
                 <Link href={link.href}>{link.label}</Link>
               </Button>

@@ -1,3 +1,4 @@
+
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -24,6 +25,7 @@ import {
   LogOut,
   Users,
   Home,
+  Link2,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -33,6 +35,7 @@ const menuItems = [
   { href: "/admin/orders", label: "الطلبات", icon: ShoppingCart },
   { href: "/admin/customers", label: "العملاء", icon: Users },
   { href: "/admin/settings/home", label: "إعدادات الرئيسية", icon: Home },
+  { href: "/admin/settings/links", label: "إدارة الروابط", icon: Link2 },
   { href: "/admin/settings", label: "الإعدادات العامة", icon: Settings },
 ];
 
