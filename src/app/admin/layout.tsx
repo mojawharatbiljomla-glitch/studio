@@ -38,7 +38,7 @@ function AdminLoadingSkeleton() {
   return (
     <div className="flex h-screen w-full items-center justify-center">
       <JomlaProLogo className="h-12 w-auto animate-pulse" />
-    </div>>
+    </div>
   )
 }
 
