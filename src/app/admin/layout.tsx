@@ -137,7 +137,7 @@ export default function AdminLayout({
              </SidebarMenu>
           </SidebarFooter>
         </Sidebar>
-      <SidebarInset>{children}</SidebarInset>
+      <SidebarInset className="font-body">{children}</SidebarInset>
     </SidebarProvider>
   );
 }
