@@ -19,6 +19,7 @@ import { toast } from "@/hooks/use-toast"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import type { Product, ProductImage } from "@/lib/types"
+import { products } from "@/lib/data"
 import { useRouter } from "next/navigation"
 import { Loader2, Upload, X, Image as ImageIcon } from "lucide-react"
 import Image from "next/image"
@@ -47,6 +48,14 @@ type ProductFormValues = z.infer<typeof productFormSchema>
 interface ProductFormProps {
   product?: Product;
 }
+
+// Helper function to create a URL-friendly slug
+const createSlug = (name: string) => {
+  return name
+    .toLowerCase()
+    .replace(/ /g, '-')
+    .replace(/[^\w-]+/g, '');
+};
 
 export function ProductForm({ product }: ProductFormProps) {
   const router = useRouter();
@@ -99,20 +108,41 @@ export function ProductForm({ product }: ProductFormProps) {
 
   function onSubmit(data: ProductFormValues) {
     setIsLoading(true);
-    // This is a mock implementation. In a real app, you would:
-    // 1. Upload new images (if any) to a storage service (like Firebase Storage).
-    // 2. Get the public URLs for the uploaded images.
-    // 3. Replace the base64 Data URIs in data.images with the new URLs.
-    // 4. Send the final `data` object to your backend API to save to a database.
-    
+
     setTimeout(() => {
-        toast({
-            title: product ? "تم تحديث المنتج بنجاح!" : "تم إنشاء المنتج بنجاح!",
-            description: "تم تحديث بيانات المنتج. (هذه محاكاة، البيانات لم تحفظ بشكل دائم).",
-        });
-        console.log("Product data submitted (simulation):", data);
-        setIsLoading(false);
-        router.push("/admin/products");
+      if (product) {
+        // Update existing product
+        const productIndex = products.findIndex(p => p.id === product.id);
+        if (productIndex !== -1) {
+          products[productIndex] = { 
+            ...products[productIndex], 
+            ...data,
+            slug: createSlug(data.name),
+          };
+        }
+      } else {
+        // Create new product
+        const newProduct: Product = {
+          ...data,
+          id: `prod-${Date.now()}`,
+          slug: createSlug(data.name),
+          rating: Math.floor(Math.random() * 3) + 3, // Mock rating
+          reviews: Math.floor(Math.random() * 50), // Mock reviews
+          weight: data.weight || 0,
+          images: data.images.map(img => ({...img, hint: img.hint || ''}))
+        };
+        products.unshift(newProduct); // Add to the beginning of the array
+      }
+
+      toast({
+          title: product ? "تم تحديث المنتج بنجاح!" : "تم إنشاء المنتج بنجاح!",
+          description: `تم حفظ بيانات المنتج: ${data.name}.`,
+      });
+      
+      setIsLoading(false);
+      // We use router.refresh() to refetch data on the products page
+      router.refresh(); 
+      router.push("/admin/products");
     }, 1500);
   }
 
