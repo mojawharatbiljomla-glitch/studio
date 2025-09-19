@@ -101,7 +101,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const storedOrdersRaw = localStorage.getItem('jomlaProOrders');
         const allOrders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : initialOrders;
         
-        newOrderId = (allOrders.length + 1).toString();
+        // Find the highest existing numerical ID
+        const maxId = allOrders
+          .map(order => parseInt(order.id, 10))
+          .filter(id => !isNaN(id))
+          .reduce((max, current) => (current > max ? current : max), 0);
+
+        newOrderId = (maxId + 1).toString();
 
         const newOrder: Order = {
             id: newOrderId,
