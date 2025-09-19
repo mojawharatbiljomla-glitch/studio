@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -74,9 +75,11 @@ export function DataTable<TData, TValue>({
                     <FileDown className="ml-2 h-4 w-4" />
                     تصدير CSV
                 </Button>
-                <Button>
+                <Button asChild>
+                  <Link href="/admin/products/new">
                     <PlusCircle className="ml-2 h-4 w-4" />
                     إضافة منتج
+                  </Link>
                 </Button>
             </div>
         </div>

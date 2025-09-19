@@ -2,6 +2,7 @@
 
 import { ColumnDef } from "@tanstack/react-table"
 import Image from "next/image"
+import Link from "next/link"
 import { MoreHorizontal } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -98,13 +99,15 @@ export const columns: ColumnDef<Product>[] = [
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" dir="rtl">
             <DropdownMenuLabel>إجراءات</DropdownMenuLabel>
-            <DropdownMenuItem
+            <DropdownMenuItem asChild>
+              <Link href={`/admin/products/edit/${product.id}`}>تعديل المنتج</Link>
+            </DropdownMenuItem>
+             <DropdownMenuItem
               onClick={() => navigator.clipboard.writeText(product.id)}
             >
               نسخ معرف المنتج
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>تعديل المنتج</DropdownMenuItem>
             <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10">حذف المنتج</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
