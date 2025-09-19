@@ -38,7 +38,13 @@ export function Footer() {
   useEffect(() => {
     const storedSettings = localStorage.getItem('linkSettings');
     if (storedSettings) {
-      setSettings(JSON.parse(storedSettings));
+      // Safely parse and merge with defaults
+      try {
+        const parsed = JSON.parse(storedSettings);
+        setSettings(prev => ({...prev, ...parsed}));
+      } catch (e) {
+        console.error("Failed to parse linkSettings from localStorage", e);
+      }
     }
   }, []);
   
@@ -56,7 +62,7 @@ export function Footer() {
               منصة التجارة بالجملة الرائدة في المغرب.
             </p>
           </div>
-          {footerLinks.map((section) => (
+          {footerLinks && footerLinks.map((section) => (
             <div key={section.title}>
               <h3 className="font-bold mb-4">{section.title}</h3>
               <ul className="space-y-2">
@@ -73,7 +79,7 @@ export function Footer() {
            <div>
               <h3 className="font-bold mb-4">تواصل معنا</h3>
               <div className="flex gap-4">
-                {socialLinks.map((social) => {
+                {socialLinks && socialLinks.map((social) => {
                     const Icon = socialIcons[social.name];
                     return(
                         <Button key={social.name} variant="ghost" size="icon" asChild>
