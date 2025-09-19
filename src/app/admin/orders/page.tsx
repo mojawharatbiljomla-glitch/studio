@@ -2,7 +2,6 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { orders as initialOrders } from "@/lib/data";
 import type { Order } from "@/lib/types";
 import { columns } from "./columns";
 import { DataTable } from "./data-table";
@@ -17,8 +16,9 @@ export default function AdminOrdersPage() {
     if (storedOrders) {
       setOrders(JSON.parse(storedOrders));
     } else {
-      localStorage.setItem("jomlaProOrders", JSON.stringify(initialOrders));
-      setOrders(initialOrders);
+      // Start with an empty array if nothing is in localStorage
+      localStorage.setItem("jomlaProOrders", JSON.stringify([]));
+      setOrders([]);
     }
     setLoading(false);
   }, []);
