@@ -141,8 +141,10 @@ export function ProductForm({ product }: ProductFormProps) {
       
       setIsLoading(false);
       
-      // Go back to the products page.
-      router.push("/admin/products");
+      // Force a hard navigation to the products page to bypass cache
+      const url = `/admin/products?refresh=true&t=${Date.now()}`;
+      window.location.href = url;
+
 
     }, 1500);
   }
@@ -345,3 +347,5 @@ export function ProductForm({ product }: ProductFormProps) {
     </Form>
   )
 }
+
+    
