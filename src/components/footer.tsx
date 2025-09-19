@@ -6,20 +6,21 @@ import React, { useState, useEffect } from 'react';
 import Link from "next/link";
 import { JomlaProLogo } from "./jomla-pro-logo";
 import { Button } from "./ui/button";
-import type { LinkSettings } from '@/lib/types';
-import { defaultLinkSettings } from '@/lib/data';
+import type { LinkSettings, SiteSettings } from '@/lib/types';
+import { defaultLinkSettings, defaultSiteSettings } from '@/lib/data';
 
 export function Footer() {
-  const [settings, setSettings] = useState<LinkSettings>(defaultLinkSettings);
+  const [linkSettings, setLinkSettings] = useState<LinkSettings>(defaultLinkSettings);
+  const [siteName, setSiteName] = useState<string>(defaultSiteSettings.siteName);
   const [isClient, setIsClient] = useState(false);
   
   useEffect(() => {
     setIsClient(true);
-    const storedSettings = localStorage.getItem('linkSettings');
-    if (storedSettings) {
+    const storedLinkSettings = localStorage.getItem('linkSettings');
+    if (storedLinkSettings) {
       try {
-        const parsed = JSON.parse(storedSettings);
-        setSettings(prev => ({
+        const parsed = JSON.parse(storedLinkSettings);
+        setLinkSettings(prev => ({
           ...defaultLinkSettings, 
           ...prev, 
           ...parsed,
@@ -30,9 +31,16 @@ export function Footer() {
         console.error("Failed to parse linkSettings from localStorage", e);
       }
     }
+    const storedSiteSettings = localStorage.getItem('siteSettings');
+     if (storedSiteSettings) {
+        const parsedSettings: SiteSettings = JSON.parse(storedSiteSettings);
+        if (parsedSettings.siteName) {
+            setSiteName(parsedSettings.siteName);
+        }
+    }
   }, []);
   
-  const { footerLinks, socialLinks } = settings;
+  const { footerLinks, socialLinks } = linkSettings;
 
   return (
     <footer className="border-t bg-secondary text-secondary-foreground">
@@ -40,7 +48,7 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-8 md:grid-cols-5">
           <div className="col-span-2 md:col-span-1">
             <Link href="/">
-              <JomlaProLogo className="h-10 w-auto" />
+              <JomlaProLogo siteName={siteName} className="h-10 w-auto" />
             </Link>
             <p className="text-sm text-muted-foreground mt-4">
               منصة التجارة بالجملة الرائدة في المغرب.
@@ -78,7 +86,7 @@ export function Footer() {
             </div>
         </div>
         <div className="mt-8 border-t pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} JomlaPro. جميع الحقوق محفوظة.</p>
+          <p>&copy; {new Date().getFullYear()} {siteName}. جميع الحقوق محفوظة.</p>
           <div className="flex gap-4 mt-4 md:mt-0">
              <Button variant="link" asChild className="p-0 h-auto font-normal">
               <Link href="#">سياسة الخصوصية</Link>

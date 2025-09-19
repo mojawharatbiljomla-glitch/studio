@@ -105,6 +105,15 @@ export type LinkSettings = {
   socialLinks: SocialLink[];
 };
 
+export type SiteSettings = {
+  siteName: string;
+  minimumOrderValue: number;
+  googleAnalyticsId?: string;
+  facebookPixelId?: string;
+  adsenseClientId?: string;
+};
+
+
 export type ThemeColor = {
   h: string;
   s: string;

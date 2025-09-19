@@ -1,6 +1,7 @@
+
 import type { SVGProps } from 'react';
 
-export function JomlaProLogo(props: SVGProps<SVGSVGElement>) {
+export function JomlaProLogo({ siteName = "JomlaPro", ...props }: SVGProps<SVGSVGElement> & { siteName?: string }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -26,7 +27,7 @@ export function JomlaProLogo(props: SVGProps<SVGSVGElement>) {
             fontWeight: 700,
           }}
         >
-          JomlaPro
+          {siteName}
         </text>
         <path
           d="M20 2.5a17.5 17.5 0 1 0 17.5 17.5A17.5 17.5 0 0 0 20 2.5Zm0 31.5a14 14 0 1 1 14-14 14 14 0 0 1-14 14Z"

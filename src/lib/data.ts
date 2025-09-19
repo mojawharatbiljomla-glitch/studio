@@ -1,6 +1,6 @@
 
 
-import type { Product, Order, Customer, HomePageSettings, LinkSettings, ThemeSettings } from '@/lib/types';
+import type { Product, Order, Customer, HomePageSettings, LinkSettings, ThemeSettings, SiteSettings } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const findImage = (id: string) => {
@@ -157,6 +157,15 @@ export const salesData = [
     { name: 'يونيو', "مبيعات": 5500 },
     { name: 'يوليو', "مبيعات": 7000 },
 ];
+
+export const defaultSiteSettings: SiteSettings = {
+  siteName: "JomlaPro",
+  minimumOrderValue: 300,
+  googleAnalyticsId: "",
+  facebookPixelId: "",
+  adsenseClientId: "",
+};
+
 
 export const defaultHomePageSettings: HomePageSettings = {
   hero: {

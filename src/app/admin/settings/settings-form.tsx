@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useEffect, useState } from "react"
@@ -19,8 +20,11 @@ import { useToast } from "@/hooks/use-toast"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Loader2 } from "lucide-react"
 import { useRouter } from "next/navigation"
+import { defaultSiteSettings } from "@/lib/data"
+import type { SiteSettings } from "@/lib/types"
 
 const settingsFormSchema = z.object({
+  siteName: z.string().min(1, "اسم الموقع مطلوب."),
   minimumOrderValue: z.coerce
     .number()
     .min(0, "القيمة يجب أن تكون موجبة."),
@@ -31,13 +35,6 @@ const settingsFormSchema = z.object({
 
 type SettingsFormValues = z.infer<typeof settingsFormSchema>
 
-const defaultValues: Partial<SettingsFormValues> = {
-  minimumOrderValue: 300,
-  googleAnalyticsId: "",
-  facebookPixelId: "",
-  adsenseClientId: "",
-}
-
 export function SettingsForm() {
     const { toast } = useToast()
     const router = useRouter()
@@ -46,7 +43,7 @@ export function SettingsForm() {
 
     const form = useForm<SettingsFormValues>({
         resolver: zodResolver(settingsFormSchema),
-        defaultValues,
+        defaultValues: defaultSiteSettings,
         mode: "onChange",
     })
 
@@ -54,8 +51,11 @@ export function SettingsForm() {
         const storedSettings = localStorage.getItem('siteSettings');
         if (storedSettings) {
             try {
-                const parsed = JSON.parse(storedSettings)
-                form.reset(parsed)
+                const parsed: SiteSettings = JSON.parse(storedSettings)
+                form.reset({
+                  ...defaultSiteSettings,
+                  ...parsed
+                })
             } catch (error) {
                 console.error("Failed to parse settings:", error)
             }
@@ -91,6 +91,31 @@ export function SettingsForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <Card>
+            <CardHeader>
+                <CardTitle>الهوية العامة للموقع</CardTitle>
+                <CardDescription>إدارة اسم الموقع وشعاره.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <FormField
+                control={form.control}
+                name="siteName"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>اسم الموقع</FormLabel>
+                    <FormControl>
+                        <Input placeholder="JomlaPro" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                        هذا هو الاسم الذي يظهر في الشعار وعنوان المتصفح.
+                    </FormDescription>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+            </CardContent>
+        </Card>
+
         <Card>
             <CardHeader>
                 <CardTitle>سياسة الطلبات</CardTitle>
