@@ -7,43 +7,9 @@ import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { ThemeProvider } from '@/context/theme-provider';
 import { SiteScripts } from '@/components/site-scripts';
-import { defaultSiteSettings } from '@/lib/data';
-import type { SiteSettings } from '@/lib/types';
-
-
-// This function is commented out as it requires server-side data fetching
-// which is not supported in this environment. We will rely on client-side
-// updates for the title for now.
-/*
-export async function generateMetadata(): Promise<Metadata> {
-  // In a real app, you would fetch these settings from a database or CMS
-  let siteSettings: SiteSettings = defaultSiteSettings;
-
-  // This is a placeholder for client-side localStorage logic.
-  // In a real Next.js app, this logic would be different.
-  if (typeof window !== 'undefined') {
-    const storedSettings = localStorage.getItem('siteSettings');
-    if (storedSettings) {
-      try {
-        siteSettings = { ...siteSettings, ...JSON.parse(storedSettings) };
-      } catch (e) {
-        console.error("Could not parse site settings for metadata");
-      }
-    }
-  }
-  
-  const siteName = siteSettings.siteName || defaultSiteSettings.siteName;
-
-  return {
-    title: `${siteName} - تجارتك بالجملة تبدأ من هنا`,
-    description: `منصة التجارة بالجملة الرائدة في المغرب. منتجات عالية الجودة بأسعار تنافسية.`,
-  }
-}
-*/
-
 
 export const metadata: Metadata = {
-  title: 'JomlaPro - تجارتك بالجملة تبدأ من هنا',
+  title: 'JomlaPro',
   description: 'منصة التجارة بالجملة الرائدة في المغرب. منتجات عالية الجودة بأسعار تنافسية.',
 };
 

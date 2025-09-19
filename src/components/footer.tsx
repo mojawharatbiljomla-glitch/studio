@@ -33,9 +33,13 @@ export function Footer() {
     }
     const storedSiteSettings = localStorage.getItem('siteSettings');
      if (storedSiteSettings) {
-        const parsedSettings: SiteSettings = JSON.parse(storedSiteSettings);
-        if (parsedSettings.siteName) {
-            setSiteName(parsedSettings.siteName);
+        try {
+            const parsedSettings: SiteSettings = JSON.parse(storedSiteSettings);
+            if (parsedSettings.siteName) {
+                setSiteName(parsedSettings.siteName);
+            }
+        } catch (e) {
+            console.error("Failed to parse site settings from localStorage", e);
         }
     }
   }, []);
@@ -48,7 +52,7 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-8 md:grid-cols-5">
           <div className="col-span-2 md:col-span-1">
             <Link href="/">
-              <JomlaProLogo className="h-10 w-auto" />
+              {isClient ? <JomlaProLogo className="h-10 w-auto" /> : <div style={{height: '40px'}} />}
             </Link>
             <p className="text-sm text-muted-foreground mt-4">
               منصة التجارة بالجملة الرائدة في المغرب.
@@ -86,7 +90,7 @@ export function Footer() {
             </div>
         </div>
         <div className="mt-8 border-t pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} {siteName}. جميع الحقوق محفوظة.</p>
+          <p>&copy; {new Date().getFullYear()} {isClient ? siteName : defaultSiteSettings.siteName}. جميع الحقوق محفوظة.</p>
           <div className="flex gap-4 mt-4 md:mt-0">
              <Button variant="link" asChild className="p-0 h-auto font-normal">
               <Link href="#">سياسة الخصوصية</Link>

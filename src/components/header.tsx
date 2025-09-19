@@ -11,26 +11,20 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { JomlaProLogo } from "./jomla-pro-logo";
 import { CartSheet } from "./cart-sheet";
 import { useCart } from "@/context/cart-context";
-import type { LinkSettings, SiteSettings } from '@/lib/types';
-import { defaultLinkSettings, defaultSiteSettings } from '@/lib/data';
+import type { LinkSettings } from '@/lib/types';
+import { defaultLinkSettings } from '@/lib/data';
 
 export function Header() {
   const { totalItems, isClient } = useCart();
   const [links, setLinks] = useState<LinkSettings['headerLinks']>(defaultLinkSettings.headerLinks);
-  const [siteName, setSiteName] = useState<string>(defaultSiteSettings.siteName);
+  const [isClientHeader, setIsClientHeader] = useState(false);
 
   useEffect(() => {
+    setIsClientHeader(true);
     const storedLinkSettings = localStorage.getItem('linkSettings');
     if (storedLinkSettings) {
       const parsedSettings: LinkSettings = JSON.parse(storedLinkSettings);
       setLinks(parsedSettings.headerLinks);
-    }
-    const storedSiteSettings = localStorage.getItem('siteSettings');
-    if (storedSiteSettings) {
-        const parsedSettings: SiteSettings = JSON.parse(storedSiteSettings);
-        if (parsedSettings.siteName) {
-            setSiteName(parsedSettings.siteName);
-        }
     }
   }, []);
 
@@ -39,7 +33,7 @@ export function Header() {
       <div className="container flex h-16 items-center">
         <div className="mr-4 hidden md:flex">
           <Link href="/" className="flex items-center gap-2">
-            <JomlaProLogo className="h-10 w-auto" />
+            {isClientHeader ? <JomlaProLogo className="h-10 w-auto" /> : null}
           </Link>
         </div>
 
@@ -68,7 +62,7 @@ export function Header() {
 
         <div className="flex flex-1 items-center justify-between gap-2 md:justify-center">
           <Link href="/" className="md:hidden">
-            <JomlaProLogo className="h-8 w-auto" />
+            {isClientHeader ? <JomlaProLogo className="h-8 w-auto" /> : null}
           </Link>
           <nav className="hidden md:flex md:gap-4">
             {links.map((link) => (

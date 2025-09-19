@@ -9,14 +9,12 @@ import type { SiteSettings } from '@/lib/types';
 import { defaultSiteSettings } from '@/lib/data';
 
 interface JomlaProLogoProps extends React.SVGProps<SVGSVGElement> {
-  siteName?: string;
   className?: string;
 }
 
-export function JomlaProLogo({ siteName: propSiteName, className, ...props }: JomlaProLogoProps) {
+export function JomlaProLogo({ className, ...props }: JomlaProLogoProps) {
+  const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [logoIconUrl, setLogoIconUrl] = useState<string | null>(null);
-  const [siteName, setSiteName] = useState(propSiteName || defaultSiteSettings.siteName);
-  const [logoDisplay, setLogoDisplay] = useState<SiteSettings['logoDisplay']>(defaultSiteSettings.logoDisplay);
 
   useEffect(() => {
     // Fetch image from placeholders
@@ -29,24 +27,33 @@ export function JomlaProLogo({ siteName: propSiteName, className, ...props }: Jo
     const storedSettingsRaw = localStorage.getItem('siteSettings');
     if (storedSettingsRaw) {
         try {
-            const settings: SiteSettings = JSON.parse(storedSettingsRaw);
-            if (settings.siteName) setSiteName(settings.siteName);
-            if (settings.logoDisplay) setLogoDisplay(settings.logoDisplay);
+            const parsedSettings: SiteSettings = JSON.parse(storedSettingsRaw);
+            setSettings(parsedSettings);
         } catch(e) {
             console.error("Failed to parse site settings", e);
+            setSettings(defaultSiteSettings);
         }
+    } else {
+      setSettings(defaultSiteSettings);
     }
   }, []);
 
-  const showIcon = logoIconUrl && (logoDisplay === 'icon-and-text' || logoDisplay === 'icon-only');
-  const showText = siteName && (logoDisplay === 'icon-and-text' || logoDisplay === 'text-only');
+  // Return null or a skeleton loader until settings are loaded on the client
+  if (!settings || !logoIconUrl) {
+    return null;
+  }
+  
+  const { siteName, logoDisplay } = settings;
+
+  const showIcon = logoDisplay === 'icon-and-text' || logoDisplay === 'icon-only';
+  const showText = logoDisplay === 'icon-and-text' || logoDisplay === 'text-only';
 
   return (
     <div className={`flex items-center gap-2 ${className}`}>
       {showIcon && (
         <div className="relative h-8 w-8">
           <Image
-            src={logoIconUrl!}
+            src={logoIconUrl}
             alt="Site Logo"
             fill
             className="object-contain"
