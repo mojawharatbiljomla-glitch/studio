@@ -16,7 +16,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { toast } from "@/hooks/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Loader2, PlusCircle, X, Upload } from 'lucide-react';
@@ -49,10 +49,9 @@ const linkSettingsSchema = z.object({
 
 type LinkSettingsFormValues = z.infer<typeof linkSettingsSchema>;
 
-function FooterLinksArray({ sectionIndex }: { sectionIndex: number }) {
-  const { control } = useForm<LinkSettingsFormValues>();
+function FooterLinksArray({ sectionIndex, form }: { sectionIndex: number, form: any }) {
   const { fields, append, remove } = useFieldArray({
-    control,
+    control: form.control,
     name: `footerLinks.${sectionIndex}.links`
   });
 
@@ -61,7 +60,7 @@ function FooterLinksArray({ sectionIndex }: { sectionIndex: number }) {
       {fields.map((field, linkIndex) => (
         <div key={field.id} className="flex items-end gap-4">
           <FormField
-            control={control}
+            control={form.control}
             name={`footerLinks.${sectionIndex}.links.${linkIndex}.label`}
             render={({ field }) => (
               <FormItem className="flex-grow">
@@ -72,7 +71,7 @@ function FooterLinksArray({ sectionIndex }: { sectionIndex: number }) {
             )}
           />
           <FormField
-            control={control}
+            control={form.control}
             name={`footerLinks.${sectionIndex}.links.${linkIndex}.href`}
             render={({ field }) => (
               <FormItem className="flex-grow">
@@ -95,9 +94,9 @@ function FooterLinksArray({ sectionIndex }: { sectionIndex: number }) {
   );
 }
 
-function SocialLinksArray() {
-  const { control, setValue } = useForm<LinkSettingsFormValues>();
-  const { fields, append, remove, update } = useFieldArray({
+function SocialLinksArray({ form }: { form: any }) {
+  const { control, setValue } = form;
+  const { fields, append, remove } = useFieldArray({
     control,
     name: "socialLinks"
   });
@@ -133,9 +132,7 @@ function SocialLinksArray() {
             {fields.map((field, index) => (
                 <div key={field.id} className="p-4 border rounded-md space-y-4">
                     <div className="flex items-center gap-4">
-                        <div className="flex-shrink-0 w-12 h-12 flex items-center justify-center border rounded-md">
-                           <div className="h-6 w-6" dangerouslySetInnerHTML={{ __html: field.icon }} />
-                        </div>
+                        <div className="flex-shrink-0 w-12 h-12 flex items-center justify-center border rounded-md" dangerouslySetInnerHTML={{ __html: field.icon }} />
                         <Button
                             type="button"
                             variant="outline"
@@ -195,6 +192,7 @@ export default function LinkSettingsPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
   const router = useRouter();
+  const { toast } = useToast();
 
   const form = useForm<LinkSettingsFormValues>({
     resolver: zodResolver(linkSettingsSchema),
@@ -330,7 +328,7 @@ export default function LinkSettingsPage() {
                             حذف القسم
                          </Button>
                     </div>
-                   <FooterLinksArray sectionIndex={sectionIndex} />
+                   <FooterLinksArray sectionIndex={sectionIndex} form={form} />
                  </Card>
               ))}
                 <Button type="button" variant="outline" size="sm" onClick={() => appendFooter({ title: 'قسم جديد', links: [] })}>
@@ -340,7 +338,7 @@ export default function LinkSettingsPage() {
             </CardContent>
           </Card>
           
-          <SocialLinksArray />
+          <SocialLinksArray form={form} />
 
           <Button type="submit" disabled={isLoading}>
             {isLoading && <Loader2 className="ml-2 h-4 w-4 animate-spin" />}
@@ -351,3 +349,5 @@ export default function LinkSettingsPage() {
     </div>
   );
 }
+
+    
