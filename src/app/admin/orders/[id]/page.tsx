@@ -30,58 +30,102 @@ const statusColorMap: { [key in Order['status']]: string } = {
     'ملغى': 'bg-red-100 text-red-800',
 }
 
+function OrderDetailsSkeleton() {
+    return (
+        <div className="container mx-auto py-10">
+             <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-8">
+                <div>
+                    <Skeleton className="h-6 w-32 mb-2" />
+                    <Skeleton className="h-9 w-48" />
+                </div>
+                <Skeleton className="h-9 w-24" />
+             </div>
+             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="lg:col-span-2 space-y-8">
+                    <Card>
+                        <CardHeader><Skeleton className="h-6 w-40" /></CardHeader>
+                        <CardContent className="space-y-4">
+                            <Skeleton className="h-16 w-full" />
+                            <Skeleton className="h-16 w-full" />
+                        </CardContent>
+                        <Separator />
+                        <CardContent className="p-6 grid gap-4">
+                           <Skeleton className="h-5 w-full" />
+                           <Skeleton className="h-5 w-full" />
+                           <Skeleton className="h-6 w-full mt-4" />
+                        </CardContent>
+                    </Card>
+                </div>
+                <div className="space-y-8">
+                    <Card>
+                        <CardHeader><Skeleton className="h-6 w-24" /></CardHeader>
+                        <CardContent className="space-y-4">
+                            <Skeleton className="h-5 w-3/4" />
+                            <Skeleton className="h-5 w-1/2" />
+                            <Skeleton className="h-10 w-full" />
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader><Skeleton className="h-6 w-48" /></CardHeader>
+                        <CardContent className="space-y-4">
+                            <Skeleton className="h-5 w-3/4" />
+                            <Skeleton className="h-5 w-1/2" />
+                            <Skeleton className="h-5 w-2/3" />
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+
 export default function OrderDetailsPage() {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const params = useParams();
-  const id = params.id as string;
 
   useEffect(() => {
-    if (!id) return;
+    const id = params.id as string;
+    if (!id || typeof window === 'undefined') return;
     
-    // Fetch orders from localStorage
-    const storedOrdersRaw = localStorage.getItem("jomlaProOrders");
-    if (storedOrdersRaw) {
-        const allOrders: Order[] = JSON.parse(storedOrdersRaw);
-        const foundOrder = allOrders.find((o) => o.id === id);
-        
-        if (foundOrder) {
-          setOrder(foundOrder);
-        }
+    setLoading(true);
+    try {
+      const storedOrdersRaw = localStorage.getItem("jomlaProOrders");
+      if (storedOrdersRaw) {
+          const allOrders: Order[] = JSON.parse(storedOrdersRaw);
+          const foundOrder = allOrders.find((o) => o.id === id);
+          
+          if (foundOrder) {
+            setOrder(foundOrder);
+          } else {
+             // If order not found, it's a 404
+             notFound();
+          }
+      } else {
+        notFound();
+      }
+    } catch (error) {
+      console.error("Failed to fetch or parse order from localStorage", error);
+      notFound();
+    } finally {
+      setLoading(false);
     }
-    
-    setLoading(false);
-  }, [id]);
+  }, [params]);
   
   if (loading) {
-    return (
-        <div className="container mx-auto py-10 space-y-8">
-            <div className="flex justify-between items-center">
-                <Skeleton className="h-8 w-1/4" />
-                <Skeleton className="h-10 w-24" />
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-2 space-y-8">
-                    <Skeleton className="h-72 w-full" />
-                </div>
-                <div className="space-y-8">
-                    <Skeleton className="h-48 w-full" />
-                    <Skeleton className="h-48 w-full" />
-                </div>
-            </div>
-        </div>
-    )
+    return <OrderDetailsSkeleton />;
   }
 
   if (!order) {
+    // This will be caught by notFound() in useEffect, but serves as a fallback.
     return notFound();
   }
 
-  const { customerDetails, items } = order;
-
-  // Ensure items is an array before mapping
-  const orderItems = Array.isArray(items) ? items : [];
+  // Ensure items is an array before mapping. This is a crucial safeguard.
+  const orderItems = Array.isArray(order.items) ? order.items : [];
+  const { customerDetails } = order;
 
   return (
     <div className="container mx-auto py-10">
@@ -94,7 +138,7 @@ export default function OrderDetailsPage() {
             <span>العودة للطلبات</span>
           </div>
           <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-            طلب #{order.id}
+            طلب #{order.id.split('-')[1]}
           </h1>
         </div>
         <div className="flex items-center gap-2">
@@ -199,7 +243,7 @@ export default function OrderDetailsPage() {
                     </div>
                      <div className="flex items-center gap-2">
                         <Calendar className="w-4 h-4 text-muted-foreground" />
-                        <span>{new Date(order.date).toLocaleDateString('ar-MA')}</span>
+                        <span>{new Date(order.date).toLocaleDateString('ar-MA', { year: 'numeric', month: 'long', day: 'numeric'})}</span>
                     </div>
                      <div className="flex items-center gap-2">
                         <Hash className="w-4 h-4 text-muted-foreground" />

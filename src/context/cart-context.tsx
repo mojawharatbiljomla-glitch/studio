@@ -100,14 +100,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const storedOrdersRaw = localStorage.getItem('jomlaProOrders');
         const allOrders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
         
-        const maxId = allOrders.length > 0 ? Math.max(0, ...allOrders.map(order => parseInt(order.id, 10)).filter(id => !isNaN(id))) : 0;
-
-        newOrderId = (maxId + 1).toString();
+        // Generate a more robust unique ID
+        newOrderId = `ORD-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
 
         const newOrder: Order = {
             id: newOrderId,
             customer: orderDetails.customerDetails.name,
-            date: new Date().toISOString().split('T')[0],
+            date: new Date().toISOString(),
             total: orderDetails.cart.total,
             status: 'جديد',
             items: orderDetails.cart.items,
