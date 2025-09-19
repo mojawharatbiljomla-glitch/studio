@@ -12,7 +12,7 @@ interface CartContextType {
   addToCart: (product: Product, quantity: number) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
-  clearCart: (orderDetails?: PlaceOrderInput, orderId?: string) => void;
+  clearCart: (orderDetails?: PlaceOrderInput) => string | undefined;
   cartTotal: number;
   totalItems: number;
   isClient: boolean;
@@ -95,13 +95,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const clearCart = (orderDetails?: PlaceOrderInput, orderId?: string) => {
-    if (orderDetails && orderId && typeof window !== 'undefined') {
+  const clearCart = (orderDetails?: PlaceOrderInput) => {
+    let newOrderId: string | undefined = undefined;
+    if (orderDetails && typeof window !== 'undefined') {
         const storedOrdersRaw = localStorage.getItem('jomlaProOrders');
-        const allOrders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
+        const allOrders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : initialOrders;
+        
+        newOrderId = (allOrders.length + 1).toString();
 
         const newOrder: Order = {
-            id: orderId,
+            id: newOrderId,
             customer: orderDetails.customerDetails.name,
             date: new Date().toISOString().split('T')[0],
             total: orderDetails.cart.total,
@@ -113,6 +116,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         localStorage.setItem('jomlaProOrders', JSON.stringify(allOrders));
     }
     setCartItems([]);
+    return newOrderId;
   };
 
 

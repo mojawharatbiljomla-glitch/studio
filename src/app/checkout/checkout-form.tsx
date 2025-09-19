@@ -74,12 +74,8 @@ export function CheckoutForm() {
       const result = await placeOrder(orderDetails);
 
       if (result.success && result.orderDetails) {
-        // Generate sequential order ID
-        const storedOrdersRaw = localStorage.getItem('jomlaProOrders');
-        const allOrders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
-        const newOrderId = (allOrders.length + 1).toString();
-
-        clearCart(result.orderDetails, newOrderId);
+        // The order ID is now generated inside clearCart
+        const newOrderId = clearCart(result.orderDetails);
         toast({
           title: "تم تأكيد الطلب!",
           description: result.message,
