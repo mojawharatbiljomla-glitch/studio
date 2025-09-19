@@ -163,15 +163,17 @@ export default function ThemeSettingsPage() {
     style.id = 'dynamic-theme-style';
     
     let cssText = ':root {';
-    Object.entries(data.colors).forEach(([key, value]) => {
+    Object.entries(data.colors || {}).forEach(([key, value]) => {
       const cssVarName = `--${key.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
        if (value && value.h && value.s && value.l) {
          cssText += `${cssVarName}: ${value.h} ${value.s} ${value.l};`;
        }
     });
     // Add fonts
-    cssText += `--font-body: "${data.fonts.body}", sans-serif;`;
-    cssText += `--font-headline: "${data.fonts.headline}", sans-serif;`;
+    if (data.fonts) {
+        cssText += `--font-body: "${data.fonts.body}", sans-serif;`;
+        cssText += `--font-headline: "${data.fonts.headline}", sans-serif;`;
+    }
 
     cssText += '}';
     
@@ -246,7 +248,7 @@ export default function ThemeSettingsPage() {
     body: "خط النصوص (Body)",
     headline: "خط العناوين (Headline)"
   }
-  const availableFonts = ["Tajawal", "Inter", "Roboto", "Open Sans", "Lato", "Cairo"];
+  const availableFonts = ["Tajawal", "Cairo", "Amiri", "Changa", "El Messiri", "Almarai", "IBM Plex Sans Arabic", "Inter", "Roboto", "Open Sans", "Lato"];
 
 
   return (
@@ -382,5 +384,3 @@ export default function ThemeSettingsPage() {
     </div>
   );
 }
-
-    
