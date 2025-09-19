@@ -8,6 +8,7 @@ import Image from "next/image";
 import { SalesChart, CategoryChart } from "./charts";
 import { orders, products } from "@/lib/data";
 import type { Order } from "@/lib/types";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const statusVariantMap: { [key in Order['status']]: "default" | "secondary" | "destructive" } = {
     'جديد': 'default',
@@ -18,11 +19,11 @@ const statusVariantMap: { [key in Order['status']]: "default" | "secondary" | "d
 }
 
 const statusColorMap: { [key in Order['status']]: string } = {
-    'جديد': 'bg-blue-100 text-blue-800',
-    'مؤكد': 'bg-yellow-100 text-yellow-800',
-    'مشحون': 'bg-purple-100 text-purple-800',
-    'مكتمل': 'bg-green-100 text-green-800',
-    'ملغى': 'bg-red-100 text-red-800',
+    'جديد': 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300',
+    'مؤكد': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300',
+    'مشحون': 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300',
+    'مكتمل': 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300',
+    'ملغى': 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300',
 }
 
 const stats = [
@@ -38,7 +39,7 @@ const topProducts = products.sort((a, b) => b.reviews - a.reviews).slice(0, 5);
 
 export default function DashboardPage() {
   return (
-    <div className="flex-1 space-y-4 p-8 pt-6">
+    <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
         <h1 className="text-3xl font-bold tracking-tight">لوحة التحكم</h1>
       </div>
@@ -58,20 +59,18 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="col-span-1 lg:col-span-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <Card className="lg:col-span-7">
           <CardHeader>
             <CardTitle>أحدث الطلبات</CardTitle>
-            <CardDescription>
-              تم استلام 8 طلبات هذا الشهر.
-            </CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>العميل</TableHead>
-                  <TableHead>الحالة</TableHead>
+                  <TableHead className="hidden sm:table-cell">الحالة</TableHead>
+                  <TableHead className="hidden md:table-cell">التاريخ</TableHead>
                   <TableHead className="text-right">المجموع</TableHead>
                 </TableRow>
               </TableHeader>
@@ -80,12 +79,15 @@ export default function DashboardPage() {
                   <TableRow key={order.id}>
                     <TableCell>
                       <div className="font-medium">{order.customer}</div>
-                      <div className="text-sm text-muted-foreground">
+                      <div className="hidden text-sm text-muted-foreground md:inline">
                         زبون جديد
                       </div>
                     </TableCell>
-                    <TableCell>
+                     <TableCell className="hidden sm:table-cell">
                       <Badge variant={statusVariantMap[order.status]} className={`${statusColorMap[order.status]} hover:${statusColorMap[order.status]}`}>{order.status}</Badge>
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      {order.date}
                     </TableCell>
                     <TableCell className="text-right">{order.total.toFixed(2)} د.م.</TableCell>
                   </TableRow>
@@ -95,7 +97,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="col-span-1 lg:col-span-3">
+        <Card className="lg:col-span-5">
           <CardHeader>
             <CardTitle>أفضل المنتجات مبيعًا</CardTitle>
             <CardDescription>
@@ -106,15 +108,10 @@ export default function DashboardPage() {
             <div className="space-y-4">
               {topProducts.map((product) => (
                 <div key={product.id} className="flex items-center">
-                  <div className="relative h-12 w-12 rounded-md overflow-hidden flex-shrink-0">
-                    <Image
-                      src={product.images[0].url}
-                      alt={product.images[0].alt}
-                      fill
-                      className="object-cover"
-                      data-ai-hint={product.images[0].hint}
-                    />
-                  </div>
+                   <Avatar className="h-9 w-9">
+                    <AvatarImage src={product.images[0].url} alt={product.images[0].alt} data-ai-hint={product.images[0].hint}/>
+                    <AvatarFallback>{product.name.charAt(0)}</AvatarFallback>
+                  </Avatar>
                   <div className="ml-4 flex-1">
                     <p className="text-sm font-medium leading-none">
                       {product.name}
@@ -131,11 +128,11 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <div className="col-span-4">
+       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12">
+        <div className="lg:col-span-7">
           <SalesChart />
         </div>
-        <div className="col-span-4 lg:col-span-3">
+        <div className="lg:col-span-5">
           <CategoryChart />
         </div>
       </div>
