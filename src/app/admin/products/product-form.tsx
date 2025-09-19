@@ -109,9 +109,10 @@ export function ProductForm({ product }: ProductFormProps) {
   function onSubmit(data: ProductFormValues) {
     setIsLoading(true);
 
+    // Simulate API call to save data
     setTimeout(() => {
       if (product) {
-        // Update existing product
+        // Update existing product in the mock data
         const productIndex = products.findIndex(p => p.id === product.id);
         if (productIndex !== -1) {
           products[productIndex] = { 
@@ -121,7 +122,7 @@ export function ProductForm({ product }: ProductFormProps) {
           };
         }
       } else {
-        // Create new product
+        // Create new product in the mock data
         const newProduct: Product = {
           ...data,
           id: `prod-${Date.now()}`,
@@ -140,9 +141,11 @@ export function ProductForm({ product }: ProductFormProps) {
       });
       
       setIsLoading(false);
-      // We use router.refresh() to refetch data on the products page
+      
+      // Refresh the products page to show the new/updated product
       router.refresh(); 
       router.push("/admin/products");
+
     }, 1500);
   }
 
