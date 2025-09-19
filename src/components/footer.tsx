@@ -51,7 +51,7 @@ export function Footer() {
   const { footerLinks, socialLinks } = settings;
 
   return (
-    <footer className="border-t bg-card text-card-foreground">
+    <footer className="border-t bg-secondary text-secondary-foreground">
       <div className="container py-12">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-5">
           <div className="col-span-2 md:col-span-1">
