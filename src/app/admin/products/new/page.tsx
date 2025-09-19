@@ -16,3 +16,5 @@ export default function NewProductPage() {
     </div>
   )
 }
+
+export const dynamic = 'force-dynamic';
