@@ -2,8 +2,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DollarSign, ShoppingCart, Users, Activity, Eye, CardDescription } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DollarSign, ShoppingCart, Users, Activity, Eye } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
@@ -122,7 +122,7 @@ export default function DashboardPage() {
       const orders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
       const products: Product[] = storedProductsRaw ? JSON.parse(storedProductsRaw) : initialProducts;
       
-      if (!orders) {
+      if (!orders || orders.length === 0) {
         setLoading(false);
         setStats({
           totalRevenue: 0,
@@ -328,4 +328,5 @@ export default function DashboardPage() {
       </div>
     </div>
   );
-}
+
+    
