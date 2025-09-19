@@ -5,13 +5,14 @@ import React, { createContext, useContext, useState, useEffect, ReactNode, useMe
 import type { CartItem, Product, Order } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast"
 import { orders as initialOrders } from '@/lib/data';
+import type { PlaceOrderInput } from '@/app/checkout/actions';
 
 interface CartContextType {
   cartItems: CartItem[];
   addToCart: (product: Product, quantity: number) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
-  clearCart: () => void;
+  clearCart: (orderDetails?: PlaceOrderInput) => void;
   cartTotal: number;
   totalItems: number;
   isClient: boolean;
@@ -32,7 +33,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setCartItems(JSON.parse(storedCart));
       }
       
-      // Initialize orders in localStorage if not present
       const storedOrders = localStorage.getItem('jomlaProOrders');
       if (!storedOrders) {
           localStorage.setItem('jomlaProOrders', JSON.stringify(initialOrders));
@@ -95,33 +95,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const clearCart = () => {
-     // This is a workaround to simulate the order being created.
-    // In a real app this would be handled server-side.
-    if (typeof window !== 'undefined') {
-        const storedOrders = localStorage.getItem('jomlaProOrders');
-        const allOrders: Order[] = storedOrders ? JSON.parse(storedOrders) : [];
-        
-        const lastPlacedOrder = localStorage.getItem('lastPlacedOrderDetails');
-        if(lastPlacedOrder){
-            const orderDetails = JSON.parse(lastPlacedOrder);
+  const clearCart = (orderDetails?: PlaceOrderInput) => {
+    if (orderDetails && typeof window !== 'undefined') {
+        const storedOrdersRaw = localStorage.getItem('jomlaProOrders');
+        const allOrders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
 
-            const newOrder: Order = {
-                id: `ORD${Date.now()}`,
-                customer: orderDetails.customerDetails.name,
-                date: new Date().toISOString().split('T')[0],
-                total: orderDetails.cart.total,
-                status: 'جديد',
-                items: orderDetails.cart.itemCount,
-            };
+        const newOrder: Order = {
+            id: `ORD${Date.now()}`,
+            customer: orderDetails.customerDetails.name,
+            date: new Date().toISOString().split('T')[0],
+            total: orderDetails.cart.total,
+            status: 'جديد',
+            items: orderDetails.cart.itemCount,
+        };
 
-            allOrders.unshift(newOrder);
-            localStorage.setItem('jomlaProOrders', JSON.stringify(allOrders));
-            localStorage.removeItem('lastPlacedOrderDetails');
-        }
+        allOrders.unshift(newOrder);
+        localStorage.setItem('jomlaProOrders', JSON.stringify(allOrders));
     }
     setCartItems([]);
   };
+
 
   const cartTotal = useMemo(() => {
     return cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
@@ -152,5 +145,3 @@ export function useCart() {
   }
   return context;
 }
-
-    

@@ -8,7 +8,7 @@ import type { CartItem, Order } from '@/lib/types';
 // In a real application, you would get this from a database or a configuration file.
 const MINIMUM_ORDER_VALUE = 300; 
 
-interface PlaceOrderInput {
+export interface PlaceOrderInput {
   customerDetails: {
     name: string;
     address: string;
@@ -52,47 +52,35 @@ export async function requestOrderException(input: { orderTotal: number }): Prom
 }
 
 
-export async function placeOrder(input: PlaceOrderInput): Promise<{ success: boolean; message: string }> {
+export async function placeOrder(input: PlaceOrderInput): Promise<{ success: boolean; message: string, orderDetails: PlaceOrderInput | null }> {
   const { customerDetails, cart, exceptionGranted } = input;
   
   if (cart.total < MINIMUM_ORDER_VALUE && !exceptionGranted) {
     return { 
       success: false, 
-      message: `الحد الأدنى للطلب بالجملة هو ${MINIMUM_ORDER_VALUE} درهم — أضف منتجًا آخر.` 
+      message: `الحد الأدنى للطلب بالجملة هو ${MINIMUM_ORDER_VALUE} درهم — أضف منتجًا آخر.`,
+      orderDetails: null
     };
   }
   
   try {
-      const newOrder: Order = {
-          id: `ORD${Date.now()}`,
-          customer: customerDetails.name,
-          date: new Date().toISOString().split('T')[0],
-          total: cart.total,
-          status: 'جديد',
-          items: cart.itemCount,
-      };
-
-      // This is where we'd interact with localStorage.
-      // But we can't do that on the server.
-      // So the logic to save must be client-side.
-      // For this simulation, we are passing the responsibility back to the client
-      // but in a real app, this is where you'd write to your database.
-      // Since we are using local storage, we will just return success.
-      // The client will then update its local storage.
-      console.log("Placing order (server action):", newOrder);
+      // This is where we'd interact with a real database.
+      // Since we're simulating with localStorage, we can't do that on the server.
+      // We'll return the order details back to the client so it can be saved in localStorage there.
+      console.log("Server action 'placeOrder' completed for:", customerDetails.name);
       
       return { 
           success: true, 
-          message: 'تم استلام طلبك بنجاح!' 
+          message: 'تم استلام طلبك بنجاح!',
+          orderDetails: input
       };
 
   } catch (error) {
       console.error("Order placement failed:", error);
       return {
           success: false,
-          message: "حدث خطأ غير متوقع أثناء إنشاء الطلب."
+          message: "حدث خطأ غير متوقع أثناء إنشاء الطلب.",
+          orderDetails: null,
       }
   }
 }
-
-    

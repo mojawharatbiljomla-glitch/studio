@@ -14,7 +14,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader2, Info, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { requestOrderException, placeOrder } from "./actions";
+import { requestOrderException, placeOrder, type PlaceOrderInput } from "./actions";
 import { useRouter } from "next/navigation";
 
 const formSchema = z.object({
@@ -59,26 +59,27 @@ export function CheckoutForm() {
   });
 
   function onSubmit(values: CheckoutFormValues) {
+    const orderDetails: PlaceOrderInput = {
+      customerDetails: values,
+      cart: {
+        items: cartItems,
+        total: cartTotal,
+        itemCount: totalItems,
+      },
+      exceptionGranted: exceptionState.granted
+    };
+    
     startTransition(async () => {
-      const result = await placeOrder({
-        customerDetails: values,
-        cart: {
-          items: cartItems,
-          total: cartTotal,
-          itemCount: totalItems,
-        },
-        exceptionGranted: exceptionState.granted
-      });
+      const result = await placeOrder(orderDetails);
 
-      if (result.success) {
+      if (result.success && result.orderDetails) {
         toast({
           title: "تم تأكيد الطلب!",
           description: result.message,
         });
-        clearCart();
+        clearCart(result.orderDetails);
         form.reset();
-        // Redirect to a success page or home
-        router.push(`/`); 
+        router.push(`/admin/orders`); 
       } else {
         toast({
           variant: "destructive",
@@ -218,5 +219,3 @@ export function CheckoutForm() {
     </Form>
   );
 }
-
-    
