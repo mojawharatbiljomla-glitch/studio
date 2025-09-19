@@ -100,6 +100,8 @@ export default function ThemeSettingsPage() {
       setIsLoading(false);
     }
   }
+  
+  const watchedColors = form.watch();
 
   if (isFetching) {
     return <div>جاري تحميل إعدادات المظهر...</div>;
@@ -136,7 +138,15 @@ export default function ThemeSettingsPage() {
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {colorFields.map((colorName) => (
                 <div key={colorName} className="space-y-4 rounded-md border p-4">
-                  <h4 className="font-medium">{colorLabels[colorName]}</h4>
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-medium">{colorLabels[colorName]}</h4>
+                    <div 
+                      className="h-8 w-16 rounded-md border" 
+                      style={{ 
+                        backgroundColor: `hsl(${watchedColors[colorName]?.h || 0}, ${watchedColors[colorName]?.s || '0%'}, ${watchedColors[colorName]?.l || '0%'})` 
+                      }}
+                    />
+                  </div>
                   <div className="flex items-center gap-4">
                     <FormField
                       control={form.control}
