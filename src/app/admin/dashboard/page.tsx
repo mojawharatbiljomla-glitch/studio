@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DollarSign, ShoppingCart, Users, Activity } from "lucide-react";
+import { DollarSign, ShoppingCart, Users, Activity, CardDescription } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -110,7 +110,7 @@ export default function DashboardPage() {
       const totalRevenue = completedOrders.reduce((acc, order) => acc + order.total, 0);
       const totalSales = completedOrders.length;
 
-      const customerPhones = new Set(orders.map(o => o.customerDetails.phone));
+      const customerPhones = new Set(orders.map(o => o.customerDetails?.phone).filter(Boolean));
       const newCustomers = customerPhones.size;
 
       const activeOrders = orders.filter(o => o.status === 'جديد' || o.status === 'مؤكد').length;
@@ -119,7 +119,7 @@ export default function DashboardPage() {
 
       const productSales: { [key: string]: number } = {};
       orders.forEach(order => {
-          order.items.forEach(item => {
+          (order.items || []).forEach(item => {
               productSales[item.id] = (productSales[item.id] || 0) + item.quantity;
           });
       });
@@ -135,7 +135,7 @@ export default function DashboardPage() {
         const recentCustomers = [...orders]
             .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
             .reduce((acc: Customer[], order) => {
-                if (!acc.some(c => c.phone === order.customerDetails.phone) && acc.length < 5) {
+                if (order.customerDetails && !acc.some(c => c.phone === order.customerDetails.phone) && acc.length < 5) {
                     acc.push({
                         id: `CUS-${order.customerDetails.phone}`,
                         name: order.customerDetails.name,
@@ -216,7 +216,7 @@ export default function DashboardPage() {
                     <TableCell>
                       <div className="font-medium">{order.customer}</div>
                       <div className="hidden text-sm text-muted-foreground md:inline">
-                        {order.customerDetails.phone}
+                        {order.customerDetails?.phone}
                       </div>
                     </TableCell>
                      <TableCell className="hidden sm:table-cell">
@@ -290,5 +290,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
