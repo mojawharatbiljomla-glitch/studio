@@ -2,8 +2,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DollarSign, ShoppingCart, Users, Activity, CardDescription } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DollarSign, ShoppingCart, Users, Activity } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
@@ -109,8 +109,10 @@ export default function DashboardPage() {
       
       const totalRevenue = completedOrders.reduce((acc, order) => acc + order.total, 0);
       const totalSales = completedOrders.length;
-
-      const customerPhones = new Set(orders.map(o => o.customerDetails?.phone).filter(Boolean));
+      
+      const customerPhones = new Set(
+        orders.filter(o => o.customerDetails).map(o => o.customerDetails.phone)
+      );
       const newCustomers = customerPhones.size;
 
       const activeOrders = orders.filter(o => o.status === 'جديد' || o.status === 'مؤكد').length;
