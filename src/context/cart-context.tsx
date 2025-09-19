@@ -4,7 +4,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode, useMemo } from 'react';
 import type { CartItem, Product, Order } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast"
-import { orders as initialOrders } from '@/lib/data';
 import type { PlaceOrderInput } from '@/app/checkout/actions';
 
 interface CartContextType {
@@ -35,7 +34,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       
       const storedOrders = localStorage.getItem('jomlaProOrders');
       if (!storedOrders) {
-          // Start with an empty array instead of initialOrders
           localStorage.setItem('jomlaProOrders', JSON.stringify([]));
       }
 
@@ -102,9 +100,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const storedOrdersRaw = localStorage.getItem('jomlaProOrders');
         const allOrders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
         
-        // Find the highest existing numerical ID
         const maxId = allOrders
-          .map(order => parseInt(order.id.replace('ORD', ''), 10))
+          .map(order => parseInt(order.id, 10))
           .filter(id => !isNaN(id))
           .reduce((max, current) => (current > max ? current : max), 0);
 
