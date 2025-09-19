@@ -73,13 +73,14 @@ export function CheckoutForm() {
       const result = await placeOrder(orderDetails);
 
       if (result.success && result.orderDetails) {
+        const orderId = `ORD${Date.now()}`;
+        clearCart(result.orderDetails, orderId);
         toast({
           title: "تم تأكيد الطلب!",
           description: result.message,
         });
-        clearCart(result.orderDetails);
         form.reset();
-        router.push(`/admin/orders`); 
+        router.push(`/checkout/success?orderId=${orderId}`); 
       } else {
         toast({
           variant: "destructive",

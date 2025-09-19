@@ -12,7 +12,7 @@ interface CartContextType {
   addToCart: (product: Product, quantity: number) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
-  clearCart: (orderDetails?: PlaceOrderInput) => void;
+  clearCart: (orderDetails?: PlaceOrderInput, orderId?: string) => void;
   cartTotal: number;
   totalItems: number;
   isClient: boolean;
@@ -95,13 +95,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const clearCart = (orderDetails?: PlaceOrderInput) => {
-    if (orderDetails && typeof window !== 'undefined') {
+  const clearCart = (orderDetails?: PlaceOrderInput, orderId?: string) => {
+    if (orderDetails && orderId && typeof window !== 'undefined') {
         const storedOrdersRaw = localStorage.getItem('jomlaProOrders');
         const allOrders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
 
         const newOrder: Order = {
-            id: `ORD${Date.now()}`,
+            id: orderId,
             customer: orderDetails.customerDetails.name,
             date: new Date().toISOString().split('T')[0],
             total: orderDetails.cart.total,
