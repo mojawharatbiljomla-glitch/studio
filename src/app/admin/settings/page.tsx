@@ -5,7 +5,7 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6 p-4 md:p-8">
       <div>
-        <h3 className="text-lg font-medium">الإعدادات</h3>
+        <h3 className="text-lg font-medium">الإعدادات العامة</h3>
         <p className="text-sm text-muted-foreground">
           إدارة إعدادات الموقع وسياسات التجارة.
         </p>

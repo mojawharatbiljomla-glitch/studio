@@ -1,4 +1,4 @@
-import type { Product, Order, Customer } from '@/lib/types';
+import type { Product, Order, Customer, HomePageSettings } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const findImage = (id: string) => {
@@ -155,3 +155,29 @@ export const salesData = [
     { name: 'يونيو', "مبيعات": 5500 },
     { name: 'يوليو', "مبيعات": 7000 },
 ];
+
+export const defaultHomePageSettings: HomePageSettings = {
+  hero: {
+    title: 'JomlaPro: تجارتك بالجملة تبدأ من هنا',
+    subtitle: 'اكتشف مجموعة واسعة من المنتجات المغربية الأصيلة بأسعار الجملة. جودة عالية، توصيل سريع، ودعم لا مثيل له.',
+    ctaText: 'تصفح المنتجات الآن',
+  },
+  benefitsSection: {
+    title: 'لماذا تختار JomlaPro؟',
+    subtitle: 'نحن شريكك المثالي للنجاح في عالم التجارة.',
+  },
+  benefits: [
+    {
+      title: 'أسعار جملة تنافسية',
+      description: 'نقدم أفضل الأسعار في السوق للمشترين بالجملة لزيادة أرباحكم.',
+    },
+    {
+      title: 'توصيل سريع وموثوق',
+      description: 'نضمن توصيل طلباتكم بسرعة وأمان إلى جميع أنحاء المغرب.',
+    },
+    {
+      title: 'جودة عالية مضمونة',
+      description: 'جميع منتجاتنا مختارة بعناية لتلبية أعلى معايير الجودة.',
+    },
+  ],
+};

@@ -23,6 +23,7 @@ import {
   User,
   LogOut,
   Users,
+  Home,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -31,7 +32,8 @@ const menuItems = [
   { href: "/admin/products", label: "المنتجات", icon: Package },
   { href: "/admin/orders", label: "الطلبات", icon: ShoppingCart },
   { href: "/admin/customers", label: "العملاء", icon: Users },
-  { href: "/admin/settings", label: "الإعدادات", icon: Settings },
+  { href: "/admin/settings/home", label: "إعدادات الرئيسية", icon: Home },
+  { href: "/admin/settings", label: "الإعدادات العامة", icon: Settings },
 ];
 
 function AdminLoadingSkeleton() {

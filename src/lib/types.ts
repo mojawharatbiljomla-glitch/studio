@@ -64,3 +64,19 @@ export type User = {
   email: string;
   role: 'Admin' | 'Customer' | 'WholesaleClient';
 };
+
+export type HomePageSettings = {
+  hero: {
+    title: string;
+    subtitle: string;
+    ctaText: string;
+  };
+  benefitsSection: {
+    title: string;
+    subtitle: string;
+  };
+  benefits: {
+    title: string;
+    description: string;
+  }[];
+};
