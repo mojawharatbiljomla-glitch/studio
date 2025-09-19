@@ -9,7 +9,7 @@ const findImage = (id: string) => {
   return { id: img.id, url: img.imageUrl, alt: img.description, hint: img.imageHint };
 };
 
-export const products: Product[] = [
+export let products: Product[] = [
   {
     id: '1',
     name: 'زيت الأرجان النقي',
@@ -132,7 +132,7 @@ export const products: Product[] = [
   },
 ];
 
-export const orders: Order[] = [
+export let orders: Order[] = [
   { id: 'ORD001', customer: 'أحمد علي', date: '2023-10-01', total: 450.50, status: 'مكتمل', items: 3 },
   { id: 'ORD002', customer: 'فاطمة الزهراء', date: '2023-10-02', total: 1200.00, status: 'مكتمل', items: 5 },
   { id: 'ORD003', customer: 'يوسف حمدي', date: '2023-10-03', total: 750.75, status: 'مشحون', items: 2 },
@@ -143,7 +143,7 @@ export const orders: Order[] = [
   { id: 'ORD008', customer: 'مريم بناني', date: '2023-10-08', total: 1500.00, status: 'مشحون', items: 6 },
 ];
 
-export const customers: Customer[] = [
+export let customers: Customer[] = [
   { id: 'CUS001', name: 'أحمد علي', email: 'ahmad.ali@example.com', phone: '0661234567', totalOrders: 5, totalSpent: 3500.50, joinDate: '2023-01-15' },
   { id: 'CUS002', name: 'فاطمة الزهراء', email: 'fatima.z@example.com', phone: '0662345678', totalOrders: 8, totalSpent: 8900.00, joinDate: '2022-11-20' },
   { id: 'CUS003', name: 'يوسف حمدي', email: 'youssef.h@example.com', phone: '0663456789', totalOrders: 2, totalSpent: 1500.75, joinDate: '2023-05-10' },
