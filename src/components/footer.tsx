@@ -47,8 +47,10 @@ const socialIcons = {
 
 export function Footer() {
   const [settings, setSettings] = useState<LinkSettings>(defaultLinkSettings);
+  const [isClient, setIsClient] = useState(false);
   
   useEffect(() => {
+    setIsClient(true);
     const storedSettings = localStorage.getItem('linkSettings');
     if (storedSettings) {
       try {
@@ -80,7 +82,7 @@ export function Footer() {
               منصة التجارة بالجملة الرائدة في المغرب.
             </p>
           </div>
-          {footerLinks && footerLinks.map((section) => (
+          {isClient && footerLinks && footerLinks.map((section) => (
             <div key={section.title}>
               <h3 className="font-bold mb-4">{section.title}</h3>
               <ul className="space-y-2">
@@ -97,7 +99,7 @@ export function Footer() {
            <div>
               <h3 className="font-bold mb-4">تواصل معنا</h3>
               <div className="flex gap-4">
-                {socialLinks && socialLinks.map((social) => {
+                {isClient && socialLinks && socialLinks.map((social) => {
                     const Icon = socialIcons[social.name as keyof typeof socialIcons];
                     return(
                         <Button key={social.name} variant="ghost" size="icon" asChild>
