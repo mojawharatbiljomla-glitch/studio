@@ -1,8 +1,9 @@
 
+
 "use client";
 
-import { useEffect, useState, useMemo } from 'react';
-import { useForm, useFieldArray, FormProvider, useFormContext } from "react-hook-form";
+import { useEffect, useState, useRef } from 'react';
+import { useForm, useFieldArray, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
@@ -18,8 +19,8 @@ import {
 import { toast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Loader2, PlusCircle, X, Facebook, Instagram, Send } from 'lucide-react';
-import type { LinkSettings, SocialLink } from '@/lib/types';
+import { Loader2, PlusCircle, X, Upload } from 'lucide-react';
+import type { LinkSettings } from '@/lib/types';
 import { defaultLinkSettings } from '@/lib/data';
 import { useRouter } from 'next/navigation';
 
@@ -34,8 +35,10 @@ const footerLinkSectionSchema = z.object({
 });
 
 const socialLinkSchema = z.object({
-  name: z.enum(["facebook", "whatsapp", "instagram", "telegram"]),
+  id: z.string(),
+  name: z.string().min(1, "الاسم مطلوب."),
   href: z.string().min(1, "رابط URL مطلوب."),
+  icon: z.string().min(1, "رمز SVG مطلوب."),
 })
 
 const linkSettingsSchema = z.object({
@@ -46,30 +49,8 @@ const linkSettingsSchema = z.object({
 
 type LinkSettingsFormValues = z.infer<typeof linkSettingsSchema>;
 
-const socialIcons = {
-    facebook: Facebook,
-    instagram: Instagram,
-    telegram: Send,
-    whatsapp: (props: any) => (
-      <svg
-        {...props}
-        xmlns="http://www.w3.org/2000/svg"
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
-      </svg>
-    ),
-  };
-
 function FooterLinksArray({ sectionIndex }: { sectionIndex: number }) {
-  const { control } = useFormContext<LinkSettingsFormValues>();
+  const { control } = useForm<LinkSettingsFormValues>();
   const { fields, append, remove } = useFieldArray({
     control,
     name: `footerLinks.${sectionIndex}.links`
@@ -114,6 +95,102 @@ function FooterLinksArray({ sectionIndex }: { sectionIndex: number }) {
   );
 }
 
+function SocialLinksArray() {
+  const { control, setValue } = useForm<LinkSettingsFormValues>();
+  const { fields, append, remove, update } = useFieldArray({
+    control,
+    name: "socialLinks"
+  });
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [activeIconIndex, setActiveIconIndex] = useState<number | null>(null);
+
+  const handleIconUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file && activeIconIndex !== null) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const svgContent = e.target?.result as string;
+        setValue(`socialLinks.${activeIconIndex}.icon`, svgContent, { shouldDirty: true });
+      };
+      reader.readAsText(file);
+    }
+  };
+
+  return (
+      <Card>
+        <CardHeader>
+            <CardTitle>روابط التواصل الاجتماعي</CardTitle>
+            <CardDescription>إدارة روابط وأيقونات التواصل الاجتماعي.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+            <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleIconUpload}
+                accept=".svg"
+                className="hidden"
+            />
+            {fields.map((field, index) => (
+                <div key={field.id} className="p-4 border rounded-md space-y-4">
+                    <div className="flex items-center gap-4">
+                        <div className="flex-shrink-0 w-12 h-12 flex items-center justify-center border rounded-md">
+                           <div className="h-6 w-6" dangerouslySetInnerHTML={{ __html: field.icon }} />
+                        </div>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => {
+                                setActiveIconIndex(index);
+                                fileInputRef.current?.click();
+                            }}
+                        >
+                            <Upload className="ml-2 h-4 w-4" />
+                            تغيير الأيقونة (SVG)
+                        </Button>
+                    </div>
+                     <div className="flex items-end gap-4">
+                        <FormField
+                            control={control}
+                            name={`socialLinks.${index}.name`}
+                            render={({ field }) => (
+                                <FormItem className="flex-grow">
+                                    <FormLabel>الاسم</FormLabel>
+                                    <FormControl><Input {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={control}
+                            name={`socialLinks.${index}.href`}
+                            render={({ field }) => (
+                                <FormItem className="flex-grow">
+                                    <FormLabel>الرابط (URL)</FormLabel>
+                                    <FormControl><Input {...field} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)}>
+                            <X className="h-4 w-4" />
+                        </Button>
+                    </div>
+                </div>
+            ))}
+            <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => append({ id: `new-${Date.now()}`, name: '', href: '', icon: '<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none" /></svg>' })}
+            >
+                <PlusCircle className="ml-2 h-4 w-4" />
+                إضافة رابط اجتماعي
+            </Button>
+        </CardContent>
+    </Card>
+  )
+}
+
 export default function LinkSettingsPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
@@ -129,7 +206,13 @@ export default function LinkSettingsPage() {
   useEffect(() => {
     const storedSettings = localStorage.getItem('linkSettings');
     if (storedSettings) {
-      form.reset(JSON.parse(storedSettings));
+      try {
+         form.reset(JSON.parse(storedSettings));
+      } catch (e) {
+        // In case of parsing error, use default
+        console.error("Failed to parse link settings from localStorage", e);
+        form.reset(defaultLinkSettings);
+      }
     }
     setIsFetching(false);
   }, [form]);
@@ -143,11 +226,6 @@ export default function LinkSettingsPage() {
     control: form.control,
     name: "footerLinks",
   });
-
-  const { fields: socialFields } = useFieldArray({
-      control: form.control,
-      name: "socialLinks"
-  })
 
   function onSubmit(data: LinkSettingsFormValues) {
     setIsLoading(true);
@@ -262,36 +340,7 @@ export default function LinkSettingsPage() {
             </CardContent>
           </Card>
           
-          <Card>
-            <CardHeader>
-                <CardTitle>روابط التواصل الاجتماعي</CardTitle>
-                <CardDescription>أدخل الروابط الكاملة لصفحاتك على وسائل التواصل الاجتماعي.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                {socialFields.map((field, index) => {
-                    const SocialIcon = socialIcons[field.name as keyof typeof socialIcons];
-                    return (
-                        <FormField
-                            key={field.id}
-                            control={form.control}
-                            name={`socialLinks.${index}.href`}
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel className="capitalize flex items-center gap-2">
-                                        <SocialIcon className="h-5 w-5" />
-                                        {field.name}
-                                    </FormLabel>
-                                    <FormControl>
-                                        <Input {...field} placeholder={`https://${field.name}.com/yourpage`} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                    );
-                })}
-            </CardContent>
-          </Card>
+          <SocialLinksArray />
 
           <Button type="submit" disabled={isLoading}>
             {isLoading && <Loader2 className="ml-2 h-4 w-4 animate-spin" />}

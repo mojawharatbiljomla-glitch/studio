@@ -88,8 +88,10 @@ export type NavLink = {
 };
 
 export type SocialLink = {
-  name: "facebook" | "whatsapp" | "instagram" | "telegram";
+  id: string;
+  name: string;
   href: string;
+  icon: string; // SVG content as a string
 }
 
 export type FooterLinkSection = {
