@@ -1,0 +1,46 @@
+export type ProductImage = {
+  id: string;
+  url: string;
+  alt: string;
+  hint: string;
+};
+
+export type Product = {
+  id: string;
+  name: string;
+  description: string;
+  longDescription: string;
+  price: number;
+  images: ProductImage[];
+  category: string;
+  sku: string;
+  stock: number;
+  weight: number;
+  rating: number;
+  reviews: number;
+  slug: string;
+};
+
+export type CartItem = {
+  id: string;
+  quantity: number;
+  name: string;
+  price: number;
+  image: ProductImage;
+};
+
+export type Order = {
+  id: string;
+  customer: string;
+  date: string;
+  total: number;
+  status: 'جديد' | 'مؤكد' | 'مشحون' | 'مكتمل' | 'ملغى';
+  items: number;
+};
+
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: 'Admin' | 'Customer' | 'WholesaleClient';
+};

@@ -1,0 +1,85 @@
+"use client";
+
+import Link from "next/link";
+import { Search, ShoppingCart, Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { JomlaProLogo } from "./jomla-pro-logo";
+import { CartSheet } from "./cart-sheet";
+import { useCart } from "@/context/cart-context";
+
+const navLinks = [
+  { href: "/", label: "الرئيسية" },
+  { href: "/products", label: "المنتجات" },
+  { href: "/admin", label: "لوحة التحكم" },
+];
+
+export function Header() {
+  const { totalItems, isClient } = useCart();
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container flex h-16 items-center">
+        <div className="mr-4 hidden md:flex">
+          <Link href="/" className="flex items-center gap-2">
+            <JomlaProLogo className="h-10 w-auto" />
+          </Link>
+        </div>
+
+        <div className="md:hidden">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Menu />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+              <nav className="flex flex-col gap-4 mt-8">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className="block px-2 py-1 text-lg"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </nav>
+            </SheetContent>
+          </Sheet>
+        </div>
+
+        <div className="flex flex-1 items-center justify-between gap-2 md:justify-center">
+          <Link href="/" className="md:hidden">
+            <JomlaProLogo className="h-8 w-auto" />
+          </Link>
+          <nav className="hidden md:flex md:gap-4">
+            {navLinks.map((link) => (
+              <Button key={link.href} variant="link" asChild>
+                <Link href={link.href}>{link.label}</Link>
+              </Button>
+            ))}
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div className="relative hidden sm:block">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input placeholder="بحث..." className="pl-9" />
+          </div>
+          <CartSheet>
+            <Button variant="outline" size="icon" className="relative">
+              <ShoppingCart className="h-5 w-5" />
+              {isClient && totalItems > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
+                  {totalItems}
+                </span>
+              )}
+            </Button>
+          </CartSheet>
+        </div>
+      </div>
+    </header>
+  );
+}

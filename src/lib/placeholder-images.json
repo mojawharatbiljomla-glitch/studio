@@ -1,3 +1,59 @@
+
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "argan-oil",
+      "description": "Bottle of Argan Oil",
+      "imageUrl": "https://picsum.photos/seed/101/600/600",
+      "imageHint": "argan oil"
+    },
+    {
+      "id": "saffron",
+      "description": "Saffron threads in a bowl",
+      "imageUrl": "https://picsum.photos/seed/102/600/600",
+      "imageHint": "saffron spice"
+    },
+    {
+      "id": "leather-babouches",
+      "description": "Pair of yellow leather babouches",
+      "imageUrl": "https://picsum.photos/seed/103/600/600",
+      "imageHint": "moroccan shoes"
+    },
+    {
+      "id": "ras-el-hanout",
+      "description": "Ras el hanout spice mix in a bowl",
+      "imageUrl": "https://picsum.photos/seed/104/600/600",
+      "imageHint": "spice mix"
+    },
+    {
+      "id": "mint-tea-set",
+      "description": "Traditional Moroccan mint tea set",
+      "imageUrl": "https://picsum.photos/seed/105/600/600",
+      "imageHint": "moroccan tea"
+    },
+    {
+      "id": "tagine-pot",
+      "description": "Clay tagine cooking pot",
+      "imageUrl": "https://picsum.photos/seed/106/600/600",
+      "imageHint": "tagine pot"
+    },
+    {
+      "id": "leather-bag",
+      "description": "Handmade Moroccan leather bag",
+      "imageUrl": "https://picsum.photos/seed/107/600/600",
+      "imageHint": "leather bag"
+    },
+    {
+      "id": "olives",
+      "description": "Bowl of Moroccan olives",
+      "imageUrl": "https://picsum.photos/seed/108/600/600",
+      "imageHint": "olives bowl"
+    },
+    {
+      "id": "hero-bg",
+      "description": "Moroccan marketplace background",
+      "imageUrl": "https://picsum.photos/seed/201/1920/1080",
+      "imageHint": "moroccan market"
+    }
+  ]
 }
