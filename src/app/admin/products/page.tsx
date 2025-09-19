@@ -1,10 +1,10 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { products as initialProducts } from "@/lib/data";
 import type { Product } from "@/lib/types";
-import { columns } from "./columns";
+import { getColumns } from "./columns";
 import { DataTable } from "./data-table";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -12,17 +12,22 @@ export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const fetchProducts = useCallback(() => {
     const storedProducts = localStorage.getItem("jomlaProProducts");
     if (storedProducts) {
       setProducts(JSON.parse(storedProducts));
     } else {
-      // Initialize localStorage with initial data if it's empty
       localStorage.setItem("jomlaProProducts", JSON.stringify(initialProducts));
       setProducts(initialProducts);
     }
     setLoading(false);
   }, []);
+
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
+
+  const columns = getColumns(fetchProducts);
 
   if (loading) {
     return (

@@ -1,3 +1,4 @@
+
 "use client"
 
 import { ColumnDef } from "@tanstack/react-table"
@@ -17,8 +18,11 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
 import type { Product } from "@/lib/types"
+import { DeleteProductDialog } from "./delete-product-dialog"
 
-export const columns: ColumnDef<Product>[] = [
+export const getColumns = (
+  refreshData: () => void
+): ColumnDef<Product>[] => [
   {
     id: "select",
     header: ({ table }) => (
@@ -108,7 +112,14 @@ export const columns: ColumnDef<Product>[] = [
               نسخ معرف المنتج
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10">حذف المنتج</DropdownMenuItem>
+            <DeleteProductDialog product={product} onProductDeleted={refreshData}>
+              <DropdownMenuItem
+                onSelect={(e) => e.preventDefault()}
+                className="text-destructive focus:text-destructive focus:bg-destructive/10"
+              >
+                حذف المنتج
+              </DropdownMenuItem>
+            </DeleteProductDialog>
           </DropdownMenuContent>
         </DropdownMenu>
       )
