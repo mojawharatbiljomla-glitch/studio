@@ -202,12 +202,19 @@ export default function LinkSettingsPage() {
   
 
   useEffect(() => {
-    const storedSettings = localStorage.getItem('linkSettings');
-    if (storedSettings) {
+    const storedSettingsRaw = localStorage.getItem('linkSettings');
+    if (storedSettingsRaw) {
       try {
-         form.reset(JSON.parse(storedSettings));
+        const storedSettings = JSON.parse(storedSettingsRaw);
+        // Deep merge to ensure all properties from default settings are present
+        const mergedSettings = {
+          ...defaultLinkSettings,
+          ...storedSettings,
+          footerLinks: storedSettings.footerLinks || defaultLinkSettings.footerLinks,
+          socialLinks: storedSettings.socialLinks || defaultLinkSettings.socialLinks
+        };
+        form.reset(mergedSettings);
       } catch (e) {
-        // In case of parsing error, use default
         console.error("Failed to parse link settings from localStorage", e);
         form.reset(defaultLinkSettings);
       }
@@ -349,5 +356,3 @@ export default function LinkSettingsPage() {
     </div>
   );
 }
-
-    
