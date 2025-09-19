@@ -118,7 +118,6 @@ export function ProductForm({ product }: ProductFormProps) {
           products[productIndex] = { 
             ...products[productIndex], 
             ...data,
-            slug: createSlug(data.name),
           };
         }
       } else {

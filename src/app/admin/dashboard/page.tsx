@@ -19,11 +19,11 @@ const statusVariantMap: { [key in Order['status']]: "default" | "secondary" | "d
 }
 
 const statusColorMap: { [key in Order['status']]: string } = {
-    'جديد': 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300',
-    'مؤكد': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300',
-    'مشحون': 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300',
-    'مكتمل': 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300',
-    'ملغى': 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300',
+    'جديد': 'bg-blue-100 text-blue-800',
+    'مؤكد': 'bg-yellow-100 text-yellow-800',
+    'مشحون': 'bg-purple-100 text-purple-800',
+    'مكتمل': 'bg-green-100 text-green-800',
+    'ملغى': 'bg-red-100 text-red-800',
 }
 
 const stats = [
