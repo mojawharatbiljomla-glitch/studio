@@ -107,6 +107,7 @@ export type LinkSettings = {
 
 export type SiteSettings = {
   siteName: string;
+  logoDisplay: 'icon-and-text' | 'icon-only' | 'text-only';
   minimumOrderValue: number;
   googleAnalyticsId?: string;
   facebookPixelId?: string;

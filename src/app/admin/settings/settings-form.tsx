@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { useEffect, useState } from "react"
@@ -16,6 +17,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { useToast } from "@/hooks/use-toast"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Loader2 } from "lucide-react"
@@ -25,6 +27,7 @@ import type { SiteSettings } from "@/lib/types"
 
 const settingsFormSchema = z.object({
   siteName: z.string().min(1, "اسم الموقع مطلوب."),
+  logoDisplay: z.enum(['icon-and-text', 'icon-only', 'text-only']),
   minimumOrderValue: z.coerce
     .number()
     .min(0, "القيمة يجب أن تكون موجبة."),
@@ -96,7 +99,7 @@ export function SettingsForm() {
                 <CardTitle>الهوية العامة للموقع</CardTitle>
                 <CardDescription>إدارة اسم الموقع وشعاره.</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-6">
                 <FormField
                 control={form.control}
                 name="siteName"
@@ -112,6 +115,51 @@ export function SettingsForm() {
                     <FormMessage />
                     </FormItem>
                 )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="logoDisplay"
+                  render={({ field }) => (
+                    <FormItem className="space-y-3">
+                      <FormLabel>عرض الشعار</FormLabel>
+                      <FormControl>
+                        <RadioGroup
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          className="flex flex-col space-y-1"
+                        >
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="icon-and-text" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              أيقونة ونص
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="icon-only" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              أيقونة فقط
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="text-only" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              نص فقط
+                            </FormLabel>
+                          </FormItem>
+                        </RadioGroup>
+                      </FormControl>
+                       <FormDescription>
+                        اختر طريقة عرض شعار الموقع.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
             </CardContent>
         </Card>

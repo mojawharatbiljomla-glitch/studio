@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -38,7 +39,7 @@ export function Header() {
       <div className="container flex h-16 items-center">
         <div className="mr-4 hidden md:flex">
           <Link href="/" className="flex items-center gap-2">
-            <JomlaProLogo siteName={siteName} className="h-10 w-auto" />
+            <JomlaProLogo className="h-10 w-auto" />
           </Link>
         </div>
 
@@ -67,7 +68,7 @@ export function Header() {
 
         <div className="flex flex-1 items-center justify-between gap-2 md:justify-center">
           <Link href="/" className="md:hidden">
-            <JomlaProLogo siteName={siteName} className="h-8 w-auto" />
+            <JomlaProLogo className="h-8 w-auto" />
           </Link>
           <nav className="hidden md:flex md:gap-4">
             {links.map((link) => (

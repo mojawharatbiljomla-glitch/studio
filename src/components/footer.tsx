@@ -48,7 +48,7 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-8 md:grid-cols-5">
           <div className="col-span-2 md:col-span-1">
             <Link href="/">
-              <JomlaProLogo siteName={siteName} className="h-10 w-auto" />
+              <JomlaProLogo className="h-10 w-auto" />
             </Link>
             <p className="text-sm text-muted-foreground mt-4">
               منصة التجارة بالجملة الرائدة في المغرب.

@@ -160,6 +160,7 @@ export const salesData = [
 
 export const defaultSiteSettings: SiteSettings = {
   siteName: "JomlaPro",
+  logoDisplay: "icon-and-text",
   minimumOrderValue: 300,
   googleAnalyticsId: "",
   facebookPixelId: "",
