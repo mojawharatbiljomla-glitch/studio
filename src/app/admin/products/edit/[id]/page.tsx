@@ -5,18 +5,21 @@ import { ProductForm } from "../../product-form";
 import { Separator } from "@/components/ui/separator";
 import { products as initialProducts } from "@/lib/data";
 import type { Product } from "@/lib/types";
-import { notFound, useRouter } from "next/navigation";
+import { notFound, useRouter, useParams } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function EditProductPage({ params }: { params: { id: string } }) {
+export default function EditProductPage() {
   const [product, setProduct] = useState<Product | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const params = useParams();
+  const id = params.id as string;
 
   useEffect(() => {
+    if (!id) return;
     const storedProducts = localStorage.getItem("jomlaProProducts");
     const allProducts = storedProducts ? JSON.parse(storedProducts) : initialProducts;
-    const productToEdit = allProducts.find((p: Product) => p.id === params.id);
+    const productToEdit = allProducts.find((p: Product) => p.id === id);
     
     if (productToEdit) {
       setProduct(productToEdit);
@@ -25,7 +28,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
        notFound();
     }
     setLoading(false);
-  }, [params.id]);
+  }, [id]);
 
   if (loading) {
      return (
