@@ -35,7 +35,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       
       const storedOrders = localStorage.getItem('jomlaProOrders');
       if (!storedOrders) {
-          localStorage.setItem('jomlaProOrders', JSON.stringify(initialOrders));
+          // Start with an empty array instead of initialOrders
+          localStorage.setItem('jomlaProOrders', JSON.stringify([]));
       }
 
     } catch (error) {
@@ -99,11 +100,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     let newOrderId: string | undefined = undefined;
     if (orderDetails && typeof window !== 'undefined') {
         const storedOrdersRaw = localStorage.getItem('jomlaProOrders');
-        const allOrders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : initialOrders;
+        const allOrders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
         
         // Find the highest existing numerical ID
         const maxId = allOrders
-          .map(order => parseInt(order.id, 10))
+          .map(order => parseInt(order.id.replace('ORD', ''), 10))
           .filter(id => !isNaN(id))
           .reduce((max, current) => (current > max ? current : max), 0);
 
