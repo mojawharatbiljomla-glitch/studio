@@ -104,6 +104,11 @@ export default function DashboardPage() {
 
       const orders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
       const products: Product[] = storedProductsRaw ? JSON.parse(storedProductsRaw) : initialProducts;
+      
+      if (!orders) {
+        setLoading(false);
+        return;
+      }
 
       const completedOrders = orders.filter(o => o.status === 'مكتمل');
       
@@ -120,10 +125,15 @@ export default function DashboardPage() {
       const recentOrders = [...orders].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 5);
 
       const productSales: { [key: string]: number } = {};
-      orders.forEach(order => {
-          (order.items || []).forEach(item => {
-              productSales[item.id] = (productSales[item.id] || 0) + item.quantity;
-          });
+        orders.forEach(order => {
+        const items = order.items || [];
+        // Ensure items is an array before calling forEach
+        const itemsArray = Array.isArray(items) ? items : Object.values(items);
+        itemsArray.forEach(item => {
+            if (item && item.id) { // Ensure item and item.id exist
+                 productSales[item.id] = (productSales[item.id] || 0) + item.quantity;
+            }
+        });
       });
 
       const topProducts = Object.entries(productSales)
@@ -135,6 +145,7 @@ export default function DashboardPage() {
         }) as (Product & { quantitySold: number })[];
 
         const recentCustomers = [...orders]
+            .filter(order => order.customerDetails) // Ensure customerDetails exists
             .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
             .reduce((acc: Customer[], order) => {
                 if (order.customerDetails && !acc.some(c => c.phone === order.customerDetails.phone) && acc.length < 5) {
