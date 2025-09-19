@@ -23,11 +23,11 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
           ...parsedTheme,
           colors: {
             ...defaultTheme.colors,
-            ...parsedTheme.colors,
+            ...(parsedTheme.colors || {})
           },
           fonts: {
             ...defaultTheme.fonts,
-            ...parsedTheme.fonts,
+            ...(parsedTheme.fonts || {})
           }
         };
       } catch (e) {
@@ -45,12 +45,14 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
     style.id = 'dynamic-theme-style';
 
     let cssText = ':root {';
-    Object.entries(data.colors).forEach(([key, value]) => {
-        const cssVarName = `--${key.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
-        if (value) {
-            cssText += `${cssVarName}: ${value.h} ${value.s} ${value.l};`;
-        }
-    });
+    if (data.colors) {
+      Object.entries(data.colors).forEach(([key, value]) => {
+          const cssVarName = `--${key.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
+          if (value && value.h && value.s && value.l) {
+              cssText += `${cssVarName}: ${value.h} ${value.s} ${value.l};`;
+          }
+      });
+    }
 
     // Add fonts
     if (data.fonts) {
