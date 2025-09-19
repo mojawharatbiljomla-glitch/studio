@@ -21,6 +21,7 @@ import { Separator } from "@/components/ui/separator";
 import { Loader2, PlusCircle, X } from 'lucide-react';
 import type { LinkSettings } from '@/lib/types';
 import { defaultLinkSettings } from '@/lib/data';
+import { useRouter } from 'next/navigation';
 
 const navLinkSchema = z.object({
   href: z.string().min(1, "رابط URL مطلوب."),
@@ -42,6 +43,7 @@ type LinkSettingsFormValues = z.infer<typeof linkSettingsSchema>;
 export default function LinkSettingsPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
+  const router = useRouter();
 
   const form = useForm<LinkSettingsFormValues>({
     resolver: zodResolver(linkSettingsSchema),
@@ -75,6 +77,7 @@ export default function LinkSettingsPage() {
             title: "تم حفظ الإعدادات بنجاح!",
             description: "تم تحديث روابط الموقع.",
         });
+        router.refresh();
     } catch (error) {
         console.error("Failed to save settings to localStorage", error);
         toast({

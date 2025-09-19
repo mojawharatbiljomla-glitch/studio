@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from 'react';
@@ -21,6 +22,7 @@ import { Separator } from "@/components/ui/separator";
 import { Loader2 } from 'lucide-react';
 import type { HomePageSettings } from '@/lib/types';
 import { defaultHomePageSettings } from '@/lib/data';
+import { useRouter } from 'next/navigation';
 
 const benefitSchema = z.object({
   title: z.string().min(1, "العنوان مطلوب."),
@@ -45,6 +47,7 @@ type HomePageSettingsFormValues = z.infer<typeof homePageSettingsSchema>;
 export default function HomePageSettingsPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
+  const router = useRouter();
 
   const form = useForm<HomePageSettingsFormValues>({
     resolver: zodResolver(homePageSettingsSchema),
@@ -73,6 +76,7 @@ export default function HomePageSettingsPage() {
             title: "تم حفظ الإعدادات بنجاح!",
             description: "تم تحديث محتوى الصفحة الرئيسية.",
         });
+        router.refresh();
     } catch (error) {
         console.error("Failed to save settings to localStorage", error);
         toast({
