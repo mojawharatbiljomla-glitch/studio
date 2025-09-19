@@ -1,6 +1,7 @@
-"use client"
+"use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import React, { useEffect, useState } from "react";
 import {
   SidebarProvider,
   Sidebar,
@@ -21,7 +22,9 @@ import {
   Settings,
   User,
   LogOut,
+  LogIn,
 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const menuItems = [
   { href: "/admin/dashboard", label: "لوحة التحكم", icon: LayoutDashboard },
@@ -30,19 +33,58 @@ const menuItems = [
   { href: "/admin/settings", label: "الإعدادات", icon: Settings },
 ];
 
+function AdminLoadingSkeleton() {
+  return (
+    <div className="flex h-screen w-full items-center justify-center">
+      <JomlaProLogo className="h-12 w-auto animate-pulse" />
+    </div>
+  )
+}
+
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
 
+  useEffect(() => {
+    const authStatus = localStorage.getItem("isAdminAuthenticated") === "true";
+    setIsAuthenticated(authStatus);
+    
+    if (!authStatus && pathname !== "/admin/login") {
+      router.replace("/admin/login");
+    } else if (authStatus && pathname === "/admin/login") {
+      router.replace("/admin/dashboard");
+    }
+  }, [pathname, router]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("isAdminAuthenticated");
+    setIsAuthenticated(false);
+    router.push("/admin/login");
+  };
+
+  if (pathname === "/admin/login") {
+    return <>{children}</>;
+  }
+
+  if (isAuthenticated === null) {
+    return <AdminLoadingSkeleton />;
+  }
+
+  if (!isAuthenticated) {
+     return <AdminLoadingSkeleton />;
+  }
+  
   return (
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center justify-between">
-            <Link href="/admin">
+            <Link href="/admin/dashboard">
               <JomlaProLogo className="h-8 w-auto" />
             </Link>
             <SidebarTrigger />
@@ -54,7 +96,7 @@ export default function AdminLayout({
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                   asChild
-                  isActive={pathname === item.href}
+                  isActive={pathname.startsWith(item.href)}
                   tooltip={{ children: item.label, side: "left" }}
                 >
                   <Link href={item.href}>
@@ -77,11 +119,9 @@ export default function AdminLayout({
                </SidebarMenuButton>
              </SidebarMenuItem>
              <SidebarMenuItem>
-               <SidebarMenuButton asChild tooltip={{ children: "تسجيل الخروج", side: "left" }}>
-                 <Link href="/">
+               <SidebarMenuButton onClick={handleLogout} tooltip={{ children: "تسجيل الخروج", side: "left" }}>
                    <LogOut />
                    <span>تسجيل الخروج</span>
-                 </Link>
                </SidebarMenuButton>
              </SidebarMenuItem>
            </SidebarMenu>

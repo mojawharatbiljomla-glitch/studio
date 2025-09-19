@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Search, ShoppingCart, Menu } from "lucide-react";
+import { Search, ShoppingCart, Menu, UserCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -12,7 +12,7 @@ import { useCart } from "@/context/cart-context";
 const navLinks = [
   { href: "/", label: "الرئيسية" },
   { href: "/products", label: "المنتجات" },
-  { href: "/admin", label: "لوحة التحكم" },
+  // The admin link is now handled by the login button
 ];
 
 export function Header() {
@@ -78,6 +78,12 @@ export function Header() {
               )}
             </Button>
           </CartSheet>
+           <Button variant="outline" size="icon" asChild>
+              <Link href="/admin/login">
+                <UserCircle className="h-5 w-5" />
+                 <span className="sr-only">Admin Login</span>
+              </Link>
+            </Button>
         </div>
       </div>
     </header>
