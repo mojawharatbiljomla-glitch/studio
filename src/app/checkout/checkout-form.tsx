@@ -16,6 +16,7 @@ import { Loader2, Info, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { requestOrderException, placeOrder, type PlaceOrderInput } from "./actions";
 import { useRouter } from "next/navigation";
+import type { Order } from "@/lib/types";
 
 const formSchema = z.object({
   name: z.string().min(2, "الاسم مطلوب"),
@@ -73,14 +74,18 @@ export function CheckoutForm() {
       const result = await placeOrder(orderDetails);
 
       if (result.success && result.orderDetails) {
-        const orderId = `ORD${Date.now()}`;
-        clearCart(result.orderDetails, orderId);
+        // Generate sequential order ID
+        const storedOrdersRaw = localStorage.getItem('jomlaProOrders');
+        const allOrders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
+        const newOrderId = (allOrders.length + 1).toString();
+
+        clearCart(result.orderDetails, newOrderId);
         toast({
           title: "تم تأكيد الطلب!",
           description: result.message,
         });
         form.reset();
-        router.push(`/checkout/success?orderId=${orderId}`); 
+        router.push(`/checkout/success?orderId=${newOrderId}`); 
       } else {
         toast({
           variant: "destructive",
