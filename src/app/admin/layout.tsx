@@ -4,6 +4,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
+import {
   SidebarProvider,
   Sidebar,
   SidebarHeader,
@@ -24,24 +29,30 @@ import {
   User,
   LogOut,
   Users,
+  ChevronDown,
   Home,
   Link2,
   Image as ImageIcon,
   Paintbrush,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
-const menuItems = [
+const mainMenuItems = [
   { href: "/admin/dashboard", label: "لوحة التحكم", icon: LayoutDashboard },
   { href: "/admin/products", label: "المنتجات", icon: Package },
   { href: "/admin/orders", label: "الطلبات", icon: ShoppingCart },
   { href: "/admin/customers", label: "العملاء", icon: Users },
+];
+
+const settingsMenuItems = [
+  { href: "/admin/settings", label: "الإعدادات العامة", icon: Settings },
   { href: "/admin/settings/home", label: "إعدادات الرئيسية", icon: Home },
   { href: "/admin/settings/links", label: "إدارة الروابط", icon: Link2 },
   { href: "/admin/settings/images", label: "إدارة الصور", icon: ImageIcon },
   { href: "/admin/settings/theme", label: "إدارة المظهر", icon: Paintbrush },
-  { href: "/admin/settings", label: "الإعدادات العامة", icon: Settings },
 ];
+
 
 function AdminLoadingSkeleton() {
   return (
@@ -59,6 +70,7 @@ export default function AdminLayout({
   const pathname = usePathname();
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const isSettingsPage = pathname.startsWith("/admin/settings");
 
   useEffect(() => {
     const authStatus = localStorage.getItem("isAdminAuthenticated") === "true";
@@ -102,11 +114,11 @@ export default function AdminLayout({
           </SidebarHeader>
           <SidebarContent>
             <SidebarMenu>
-              {menuItems.map((item) => (
+              {mainMenuItems.map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
                     asChild
-                    isActive={pathname.startsWith(item.href)}
+                    isActive={pathname === item.href}
                     tooltip={{ children: item.label }}
                   >
                     <Link href={item.href}>
@@ -116,6 +128,41 @@ export default function AdminLayout({
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+               <Collapsible defaultOpen={isSettingsPage}>
+                <SidebarMenuItem>
+                  <CollapsibleTrigger asChild>
+                     <SidebarMenuButton
+                        variant="ghost"
+                        className="w-full justify-start"
+                        isActive={isSettingsPage}
+                        tooltip={{children: "الإعدادات"}}
+                      >
+                        <Settings />
+                        <span className="group-data-[state=collapsed]:sr-only">الإعدادات</span>
+                        <ChevronDown className="mr-auto h-4 w-4 transition-transform duration-200 group-data-[state=open]:rotate-180 group-data-[state=collapsed]:hidden" />
+                      </SidebarMenuButton>
+                  </CollapsibleTrigger>
+                </SidebarMenuItem>
+                <CollapsibleContent>
+                  <SidebarMenu className="pl-7 group-data-[state=collapsed]:hidden">
+                    {settingsMenuItems.map((item) => (
+                       <SidebarMenuItem key={item.href}>
+                         <SidebarMenuButton
+                           asChild
+                           size="sm"
+                           variant="ghost"
+                           isActive={pathname === item.href}
+                           className="w-full justify-start"
+                         >
+                           <Link href={item.href}>
+                             {item.label}
+                           </Link>
+                         </SidebarMenuButton>
+                       </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </CollapsibleContent>
+              </Collapsible>
             </SidebarMenu>
           </SidebarContent>
           <SidebarFooter>
