@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { notFound, useRouter } from "next/navigation";
+import { notFound, useRouter, useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Calendar, User, Phone, MapPin, CreditCard, Box, Hash } from "lucide-react";
@@ -31,15 +31,18 @@ const statusColorMap: { [key in Order['status']]: string } = {
     'ملغى': 'bg-red-100 text-red-800',
 }
 
-export default function OrderDetailsPage({ params }: { params: { id: string } }) {
+export default function OrderDetailsPage() {
   const [order, setOrder] = useState<Order | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const params = useParams();
+  const id = params.id as string;
 
   useEffect(() => {
+    if (!id) return;
     const storedOrdersRaw = localStorage.getItem("jomlaProOrders");
-    const allOrders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : initialOrders;
-    const foundOrder = allOrders.find((o) => o.id === params.id);
+    const allOrders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
+    const foundOrder = allOrders.find((o) => o.id === id);
 
     if (foundOrder) {
       setOrder(foundOrder);
@@ -47,7 +50,7 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
       notFound();
     }
     setLoading(false);
-  }, [params.id]);
+  }, [id]);
   
   if (loading) {
     return (
