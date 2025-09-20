@@ -10,7 +10,7 @@ import { ScrollArea } from "./ui/scroll-area";
 import { Separator } from "./ui/separator";
 
 export function CartSheet({ children }: { children: React.ReactNode }) {
-  const { cartItems, removeFromCart, updateQuantity, cartTotal, isClient, totalItems } = useCart();
+  const { cartItems, removeFromCart, updateQuantity, cartTotal, isClient, totalItems, shippingCost, totalWithShipping } = useCart();
   const MINIMUM_ORDER_VALUE = 300;
   const isCartBelowMinimum = cartTotal < MINIMUM_ORDER_VALUE;
 
@@ -68,9 +68,19 @@ export function CartSheet({ children }: { children: React.ReactNode }) {
                   <p>الرجاء إضافة المزيد من المنتجات.</p>
                 </div>
               )}
+               <div className="space-y-2 text-sm">
+                 <div className="flex justify-between">
+                   <span>المجموع الفرعي</span>
+                   <span>{cartTotal.toFixed(2)} د.م.</span>
+                 </div>
+                 <div className="flex justify-between">
+                   <span>الشحن</span>
+                   <span>{shippingCost > 0 ? `${shippingCost.toFixed(2)} د.م.` : 'مجاني'}</span>
+                 </div>
+              </div>
               <div className="flex justify-between items-center font-semibold text-lg">
-                <span>المجموع</span>
-                <span>{cartTotal.toFixed(2)} د.م.</span>
+                <span>الإجمالي</span>
+                <span>{totalWithShipping.toFixed(2)} د.م.</span>
               </div>
               <SheetClose asChild>
                 <Button asChild size="lg" className="w-full" disabled={isCartBelowMinimum}>

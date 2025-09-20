@@ -47,6 +47,7 @@ export type Order = {
   status: 'جديد' | 'مؤكد' | 'مشحون' | 'مكتمل' | 'ملغى';
   items: CartItem[];
   customerDetails: CustomerDetails;
+  shippingCost: number;
 };
 
 export type Customer = {

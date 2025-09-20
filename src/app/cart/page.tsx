@@ -11,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function CartPage() {
-  const { cartItems, removeFromCart, updateQuantity, cartTotal, totalItems, isClient } = useCart();
+  const { cartItems, removeFromCart, updateQuantity, cartTotal, totalItems, isClient, shippingCost, totalWithShipping } = useCart();
   const MINIMUM_ORDER_VALUE = 300;
   const isCartBelowMinimum = cartTotal < MINIMUM_ORDER_VALUE;
 
@@ -98,11 +98,11 @@ export default function CartPage() {
               </div>
               <div className="flex justify-between">
                 <span>الشحن</span>
-                <span>سيتم حسابه لاحقاً</span>
+                <span>{shippingCost > 0 ? `${shippingCost.toFixed(2)} د.م.` : 'مجاني'}</span>
               </div>
               <div className="flex justify-between font-bold text-lg border-t pt-4">
                 <span>المجموع الإجمالي</span>
-                <span>{cartTotal.toFixed(2)} د.م.</span>
+                <span>{totalWithShipping.toFixed(2)} د.م.</span>
               </div>
             </CardContent>
             <CardFooter className="flex flex-col gap-4">

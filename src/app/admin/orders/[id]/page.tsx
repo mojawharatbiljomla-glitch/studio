@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { notFound, useRouter, useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Calendar, User, Phone, MapPin, CreditCard, Box, Hash } from "lucide-react";
+import { ArrowRight, Calendar, User, Phone, MapPin, CreditCard, Box, Hash, Truck } from "lucide-react";
 import type { Order } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -125,7 +125,8 @@ export default function OrderDetailsPage() {
 
   // Ensure items is an array before mapping. This is a crucial safeguard.
   const orderItems = Array.isArray(order.items) ? order.items : [];
-  const { customerDetails } = order;
+  const { customerDetails, shippingCost } = order;
+  const subtotal = order.total - (shippingCost || 0);
 
   return (
     <div className="container mx-auto py-10">
@@ -196,11 +197,11 @@ export default function OrderDetailsPage() {
                 <CardContent className="p-6 grid gap-4 text-sm">
                    <div className="flex justify-between">
                         <span className="text-muted-foreground">المجموع الفرعي</span>
-                        <span className="font-medium">{order.total.toFixed(2)} د.م.</span>
+                        <span className="font-medium">{subtotal.toFixed(2)} د.م.</span>
                    </div>
                     <div className="flex justify-between">
                         <span className="text-muted-foreground">الشحن</span>
-                        <span className="font-medium">0.00 د.م.</span>
+                        <span className="font-medium">{shippingCost > 0 ? `${shippingCost.toFixed(2)} د.م.` : 'مجاني'}</span>
                    </div>
                     <div className="flex justify-between text-base font-bold border-t pt-4">
                         <span>الإجمالي</span>

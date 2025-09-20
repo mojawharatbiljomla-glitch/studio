@@ -32,7 +32,7 @@ type CheckoutFormValues = z.infer<typeof formSchema>;
 
 
 export function CheckoutForm() {
-  const { cartItems, cartTotal, totalItems, clearCart } = useCart();
+  const { cartItems, cartTotal, totalItems, clearCart, shippingCost, totalWithShipping } = useCart();
   const { toast } = useToast();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -180,13 +180,17 @@ export function CheckoutForm() {
                 <CardTitle>ملخص الطلب</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex justify-between">
+                 <div className="flex justify-between">
                   <span>المجموع الفرعي ({totalItems} منتجات)</span>
                   <span>{cartTotal.toFixed(2)} د.م.</span>
                 </div>
+                <div className="flex justify-between">
+                    <span>الشحن</span>
+                    <span>{shippingCost > 0 ? `${shippingCost.toFixed(2)} د.م.` : 'مجاني'}</span>
+                </div>
                 <div className="flex justify-between font-bold text-lg border-t pt-4">
                   <span>المجموع الإجمالي</span>
-                  <span>{cartTotal.toFixed(2)} د.م.</span>
+                  <span>{totalWithShipping.toFixed(2)} د.م.</span>
                 </div>
               </CardContent>
               <CardFooter className="flex-col gap-4">

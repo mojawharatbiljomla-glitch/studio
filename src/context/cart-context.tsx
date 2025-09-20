@@ -6,6 +6,18 @@ import type { CartItem, Product, Order } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast"
 import type { PlaceOrderInput } from '@/app/checkout/actions';
 
+// Function to calculate shipping cost based on cart total
+const calculateShippingCost = (total: number): number => {
+    if (total >= 3000) {
+        return 0; // Free shipping
+    } else if (total >= 600 && total <= 2399) {
+        return 30;
+    } else {
+        return 45;
+    }
+};
+
+
 interface CartContextType {
   cartItems: CartItem[];
   addToCart: (product: Product, quantity: number) => void;
@@ -14,6 +26,8 @@ interface CartContextType {
   clearCart: (orderDetails?: PlaceOrderInput) => string | undefined;
   cartTotal: number;
   totalItems: number;
+  shippingCost: number;
+  totalWithShipping: number;
   isClient: boolean;
 }
 
@@ -100,6 +114,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const storedOrdersRaw = localStorage.getItem('jomlaProOrders');
         const allOrders: Order[] = storedOrdersRaw ? JSON.parse(storedOrdersRaw) : [];
         
+        const finalShippingCost = calculateShippingCost(orderDetails.cart.total);
+
         // Generate a more robust unique ID
         newOrderId = `ORD-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
 
@@ -107,10 +123,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
             id: newOrderId,
             customer: orderDetails.customerDetails.name,
             date: new Date().toISOString(),
-            total: orderDetails.cart.total,
+            total: orderDetails.cart.total + finalShippingCost, // Total with shipping
             status: 'جديد',
             items: orderDetails.cart.items,
             customerDetails: orderDetails.customerDetails,
+            shippingCost: finalShippingCost,
         };
 
         allOrders.unshift(newOrder);
@@ -129,6 +146,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return cartItems.reduce((total, item) => total + item.quantity, 0);
   }, [cartItems]);
 
+  const shippingCost = useMemo(() => {
+    return calculateShippingCost(cartTotal);
+  }, [cartTotal]);
+
+  const totalWithShipping = useMemo(() => {
+    return cartTotal + shippingCost;
+  }, [cartTotal, shippingCost]);
+
+
   const value = {
     cartItems,
     addToCart,
@@ -137,6 +163,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     clearCart,
     cartTotal,
     totalItems,
+    shippingCost,
+    totalWithShipping,
     isClient,
   };
 
