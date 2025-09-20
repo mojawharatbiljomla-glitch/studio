@@ -149,10 +149,10 @@
       if (cartTotal >= 3000) {
         shippingCost = 0;
         shippingMessage = '🎉 تهانينا! التوصيل <strong>مجاني</strong> لطلبك.';
-      } else if (cartTotal >= 600) { // في حال كان المبلغ بين 600 و 2999.99
+      } else if (cartTotal >= 600 && cartTotal <= 2399) { // في حال كان المبلغ بين 600 و 2399
         shippingCost = 30;
         shippingMessage = `تكلفة التوصيل هي <strong>${shippingCost} درهم</strong>.`;
-      } else { // في حال كان المبلغ أقل من 600
+      } else { // في حال كان المبلغ أقل من 600 أو أكبر من 2399 وأقل من 3000
         shippingCost = 45;
         shippingMessage = `تكلفة التوصيل هي <strong>${shippingCost} درهم</strong>.`;
       }
