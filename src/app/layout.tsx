@@ -7,6 +7,7 @@ import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { ThemeProvider } from '@/context/theme-provider';
 import { SiteScripts } from '@/components/site-scripts';
+import { SiteMetadata } from '@/components/site-metadata';
 
 export const metadata: Metadata = {
   title: 'JomlaPro',
@@ -29,6 +30,7 @@ export default function RootLayout({
       <body className="font-body antialiased">
         <ThemeProvider>
           <CartProvider>
+            <SiteMetadata />
             <div className="flex min-h-screen flex-col">
               <Header />
               <main className="flex-grow">{children}</main>
