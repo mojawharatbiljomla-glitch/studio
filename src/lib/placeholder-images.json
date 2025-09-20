@@ -2,6 +2,12 @@
 {
   "placeholderImages": [
     {
+      "id": "favicon",
+      "description": "أيقونة المتصفح (Favicon)",
+      "imageUrl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cGF0aCBkPSJNMjAgMi41YTE3LjUgMTcuNSAwIDEgMCAxNy41IDE3LjVBMTcuNSAxNy41IDAgMCAwIDIwIDIuNVptMCAzMS41YTE0IDE0IDAgMSAxIDE0LTE0IDE0IDE0IDAgMCAxLTE0IDE0WiIgZmlsbD0iaHNsKHZhcigtLXByaW1hcnkpIi8+PHBhdGggZD0iTTIyLjggMTMuOWgtNS42di0yLjhhMS40IDEuNCAwIDAgMC0yLjggMHYyLjhoLTIuOGExLjQgMS40IDAgMCAwIDAgMi44aDIuOHY1LjZhMS40IDEuNCAwIDAgMCAyLjggMHYtNS42aDUuNmExLjQgMS40IDAgMCAwIDAtMi44WiIgZmlsbD0iaHNsKHZhcigtLWFjY2VudCkpIi8+PC9zdmc+",
+      "imageHint": "site icon"
+    },
+    {
       "id": "logo-icon",
       "description": "Site Logo Icon",
       "imageUrl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cGF0aCBkPSJNMjAgMi41YTE3LjUgMTcuNSAwIDEgMCAxNy41IDE3LjVBMTcuNSAxNy41IDAgMCAwIDIwIDIuNVptMCAzMS41YTE0IDE0IDAgMSAxIDE0LTE0IDE0IDE0IDAgMCAxLTE0IDE0WiIgZmlsbD0iaHNsKHZhcigtLXByaW1hcnkpIi8+PHBhdGggZD0iTTIyLjggMTMuOWgtNS42di0yLjhhMS40IDEuNCAwIDAgMC0yLjggMHYyLjhoLTIuOGExLjQgMS40IDAgMCAwIDAgMi44aDIuOHY1LjZhMS40IDEuNCAwIDAgMCAyLjggMHYtNS42aDUuNmExLjQgMS40IDAgMCAwIDAtMi44WiIgZmlsbD0iaHNsKHZhcigtLWFjY2VudCkpIi8+PC9zdmc+",
