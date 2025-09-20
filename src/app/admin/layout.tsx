@@ -34,6 +34,7 @@ import {
   Link2,
   Image as ImageIcon,
   Paintbrush,
+  Truck,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -51,6 +52,7 @@ const settingsMenuItems = [
   { href: "/admin/settings/links", label: "إدارة الروابط", icon: Link2 },
   { href: "/admin/settings/images", label: "إدارة الصور", icon: ImageIcon },
   { href: "/admin/settings/theme", label: "إدارة المظهر", icon: Paintbrush },
+  { href: "/admin/settings/shipping", label: "إعدادات الشحن", icon: Truck },
 ];
 
 

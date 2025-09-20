@@ -1,6 +1,6 @@
 
 
-import type { Product, Order, Customer, HomePageSettings, LinkSettings, ThemeSettings, SiteSettings } from '@/lib/types';
+import type { Product, Order, Customer, HomePageSettings, LinkSettings, ThemeSettings, SiteSettings, ShippingSettings } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const findImage = (id: string) => {
@@ -238,6 +238,13 @@ export const defaultTheme: ThemeSettings = {
     body: "Tajawal",
     headline: "Tajawal",
   }
-}
+};
 
+export const defaultShippingSettings: ShippingSettings = {
+  freeShippingThreshold: 3000,
+  defaultCost: 45,
+  rules: [
+    { from: 600, to: 2399, cost: 30 },
+  ],
+};
     

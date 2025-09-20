@@ -150,5 +150,15 @@ export type ThemeSettings = {
   };
 };
 
+export type ShippingRule = {
+    from: number;
+    to: number;
+    cost: number;
+};
 
+export type ShippingSettings = {
+    freeShippingThreshold: number;
+    defaultCost: number;
+    rules: ShippingRule[];
+};
     

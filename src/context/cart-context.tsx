@@ -1,22 +1,13 @@
 
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, ReactNode, useMemo } from 'react';
-import type { CartItem, Product, Order } from '@/lib/types';
+import React, { createContext, useContext, useState, useEffect, ReactNode, useMemo, useCallback } from 'react';
+import type { CartItem, Product, Order, ShippingSettings } from '@/lib/types';
 import { useToast } from "@/hooks/use-toast"
 import type { PlaceOrderInput } from '@/app/checkout/actions';
+import { defaultShippingSettings } from '@/lib/data';
 
-// Function to calculate shipping cost based on cart total
-const calculateShippingCost = (total: number): number => {
-    if (total >= 3000) {
-        return 0; // Free shipping
-    } else if (total >= 600 && total <= 2399) {
-        return 30;
-    } else {
-        return 45;
-    }
-};
-
+const CartContext = createContext<CartContextType | undefined>(undefined);
 
 interface CartContextType {
   cartItems: CartItem[];
@@ -31,10 +22,9 @@ interface CartContextType {
   isClient: boolean;
 }
 
-const CartContext = createContext<CartContextType | undefined>(undefined);
-
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [shippingSettings, setShippingSettings] = useState<ShippingSettings>(defaultShippingSettings);
   const [isClient, setIsClient] = useState(false);
   const { toast } = useToast();
 
@@ -50,9 +40,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (!storedOrders) {
           localStorage.setItem('jomlaProOrders', JSON.stringify([]));
       }
+      
+      const storedShippingSettings = localStorage.getItem('shippingSettings');
+      if (storedShippingSettings) {
+        setShippingSettings(JSON.parse(storedShippingSettings));
+      }
 
     } catch (error) {
-      console.error("Failed to parse cart from localStorage", error);
+      console.error("Failed to parse data from localStorage", error);
       setCartItems([]);
     }
   }, []);
@@ -66,6 +61,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
     }
   }, [cartItems, isClient]);
+
+  const calculateShippingCost = useCallback((total: number): number => {
+    if (total >= shippingSettings.freeShippingThreshold) {
+        return 0; // Free shipping
+    }
+    
+    const applicableRule = shippingSettings.rules.find(rule => total >= rule.from && total <= rule.to);
+    if (applicableRule) {
+        return applicableRule.cost;
+    }
+
+    return shippingSettings.defaultCost;
+  }, [shippingSettings]);
 
   const addToCart = (product: Product, quantity: number) => {
     setCartItems(prevItems => {
@@ -116,14 +124,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
         
         const finalShippingCost = calculateShippingCost(orderDetails.cart.total);
 
-        // Generate a more robust unique ID
         newOrderId = `ORD-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
 
         const newOrder: Order = {
             id: newOrderId,
             customer: orderDetails.customerDetails.name,
             date: new Date().toISOString(),
-            total: orderDetails.cart.total + finalShippingCost, // Total with shipping
+            total: orderDetails.cart.total + finalShippingCost,
             status: 'جديد',
             items: orderDetails.cart.items,
             customerDetails: orderDetails.customerDetails,
@@ -137,7 +144,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return newOrderId;
   };
 
-
   const cartTotal = useMemo(() => {
     return cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
   }, [cartItems]);
@@ -148,12 +154,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const shippingCost = useMemo(() => {
     return calculateShippingCost(cartTotal);
-  }, [cartTotal]);
+  }, [cartTotal, calculateShippingCost]);
 
   const totalWithShipping = useMemo(() => {
     return cartTotal + shippingCost;
   }, [cartTotal, shippingCost]);
-
 
   const value = {
     cartItems,
