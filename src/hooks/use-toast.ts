@@ -1,3 +1,4 @@
+
 "use client"
 
 // Inspired by react-hot-toast library
@@ -163,6 +164,9 @@ function toast({ ...props }: Toast) {
       },
     },
   })
+  
+  // Start the timer to auto-dismiss the toast
+  addToRemoveQueue(id);
 
   return {
     id: id,
