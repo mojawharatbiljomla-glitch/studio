@@ -164,9 +164,9 @@ function toast({ ...props }: Toast) {
       },
     },
   })
-  
+
   // Start the timer to auto-dismiss the toast
-  addToRemoveQueue(id);
+  addToRemoveQueue(id)
 
   return {
     id: id,
