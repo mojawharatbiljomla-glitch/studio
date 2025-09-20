@@ -3,7 +3,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import type { Order } from "@/lib/types";
-import { columns } from "./columns";
+import { getColumns } from "./columns";
 import { DataTable } from "./data-table";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -13,9 +13,10 @@ export default function AdminOrdersPage() {
 
   const fetchOrders = useCallback(() => {
     // This function will only run on the client side
+    setLoading(true);
     const storedOrders = localStorage.getItem("jomlaProOrders");
     if (storedOrders) {
-      setOrders(JSON.parse(storedOrders));
+      setOrders(JSON.parse(storedOrders).sort((a: Order, b: Order) => new Date(b.date).getTime() - new Date(a.date).getTime()));
     } else {
       // If nothing is in localStorage, initialize it with an empty array
       localStorage.setItem("jomlaProOrders", JSON.stringify([]));
@@ -27,8 +28,20 @@ export default function AdminOrdersPage() {
   useEffect(() => {
     // We ensure this effect runs only on the client
     fetchOrders();
+
+    // Optional: Add a storage event listener to update orders across tabs
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'jomlaProOrders') {
+        fetchOrders();
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+
   }, [fetchOrders]);
   
+  const columns = getColumns(fetchOrders);
+
   if (loading) {
     return (
       <div className="container mx-auto py-10">
