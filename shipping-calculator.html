@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حساب تكلفة التوصيل</title>
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #f8f9fa;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      line-height: 1.6;
+    }
+    .container {
+      background-color: #ffffff;
+      padding: 2.5rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+      border-top: 5px solid #17a2b8;
+    }
+    h1 {
+      color: #17a2b8;
+      margin-bottom: 1.5rem;
+    }
+    .form-group {
+      margin-bottom: 1.5rem;
+      text-align: right;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+    }
+    .input-wrapper {
+      position: relative;
+    }
+    .input-wrapper::before {
+      content: 'د.م';
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #888;
+      font-weight: bold;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 15px;
+      padding-left: 50px;
+      border: 1px solid #ced4da;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      box-sizing: border-box;
+      transition: border-color 0.2s;
+    }
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #17a2b8;
+    }
+    button {
+      background-color: #17a2b8;
+      color: white;
+      border: none;
+      padding: 14px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: bold;
+      width: 100%;
+      transition: background-color 0.2s;
+    }
+    button:hover {
+      background-color: #138496;
+    }
+    #shipping-result {
+      margin-top: 2rem;
+      padding: 1.5rem;
+      border-radius: 8px;
+      background-color: #e2f6f9;
+      border: 1px solid #b6e9f2;
+      color: #0c5460;
+      font-size: 1.1rem;
+      display: none; /* مخفي بشكل افتراضي */
+      text-align: center;
+    }
+    #shipping-result p {
+      margin: 0;
+    }
+    #shipping-result .total-amount {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-top: 1rem;
+    }
+    /* لجعل الخط أجمل */
+    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>حاسبة تكلفة التوصيل</h1>
+    <div class="form-group">
+      <label for="cart-total">أدخل المبلغ الإجمالي للمشتريات:</label>
+      <div class="input-wrapper">
+        <input type="number" id="cart-total" placeholder="مثال: 1500" min="0" step="any">
+      </div>
+    </div>
+    <button id="calculate-btn">احسب تكلفة التوصيل</button>
+    <div id="shipping-result"></div>
+  </div>
+
+  <!-- ملف الصوت للتنبيه -->
+  <audio id="notification-sound" src="https://firebasestorage.googleapis.com/v0/b/genkit-llm-tools.appspot.com/o/notification.mp3?alt=media&token=87532d78-531a-4712-9b2f-1199fac5f1e5" preload="auto"></audio>
+
+  <script>
+    // الحصول على العناصر من الصفحة
+    const cartTotalInput = document.getElementById('cart-total');
+    const calculateBtn = document.getElementById('calculate-btn');
+    const shippingResultDiv = document.getElementById('shipping-result');
+    const notificationSound = document.getElementById('notification-sound');
+
+    // عند الضغط على الزر
+    calculateBtn.addEventListener('click', function() {
+      // 1. قراءة المبلغ الإجمالي من حقل الإدخال وتحويله إلى رقم
+      const cartTotal = parseFloat(cartTotalInput.value);
+
+      // التحقق من أن المدخل رقم صالح
+      if (isNaN(cartTotal) || cartTotal < 0) {
+        shippingResultDiv.style.display = 'block';
+        shippingResultDiv.innerHTML = '<p>الرجاء إدخال مبلغ صحيح.</p>';
+        shippingResultDiv.style.backgroundColor = '#f8d7da';
+        shippingResultDiv.style.borderColor = '#f5c6cb';
+        shippingResultDiv.style.color = '#721c24';
+        return;
+      }
+
+      let shippingCost = 0;
+      let shippingMessage = '';
+
+      // 2. حساب تكلفة التوصيل حسب الشروط
+      if (cartTotal >= 3000) {
+        shippingCost = 0;
+        shippingMessage = '🎉 تهانينا! التوصيل <strong>مجاني</strong> لطلبك.';
+      } else if (cartTotal >= 600) { // في حال كان المبلغ بين 600 و 2999.99
+        shippingCost = 30;
+        shippingMessage = `تكلفة التوصيل هي <strong>${shippingCost} درهم</strong>.`;
+      } else { // في حال كان المبلغ أقل من 600
+        shippingCost = 45;
+        shippingMessage = `تكلفة التوصيل هي <strong>${shippingCost} درهم</strong>.`;
+      }
+
+      // حساب المبلغ الإجمالي النهائي
+      const finalTotal = cartTotal + shippingCost;
+
+      // 3. عرض الرسالة للزبون
+      shippingResultDiv.style.display = 'block';
+      shippingResultDiv.innerHTML = `
+        <p>${shippingMessage}</p>
+        <p class="total-amount">المبلغ الإجمالي للدفع: ${finalTotal.toFixed(2)} د.م</p>
+      `;
+       // إعادة الألوان الافتراضية للرسالة
+      shippingResultDiv.style.backgroundColor = '#e2f6f9';
+      shippingResultDiv.style.borderColor = '#b6e9f2';
+      shippingResultDiv.style.color = '#0c5460';
+
+
+      // 4. تشغيل الصوت
+      // نتأكد من أن الصوت يبدأ من البداية في كل مرة
+      notificationSound.currentTime = 0;
+      notificationSound.play().catch(error => {
+        // في بعض المتصفحات، قد لا يعمل الصوت تلقائيًا إلا بعد تفاعل المستخدم الأول
+        console.log("لم يتمكن المتصفح من تشغيل الصوت تلقائيًا:", error);
+      });
+    });
+  </script>
+
+</body>
+</html>
