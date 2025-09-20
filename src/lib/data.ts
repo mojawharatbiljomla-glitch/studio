@@ -159,6 +159,7 @@ export const salesData = [
 
 export const defaultSiteSettings: SiteSettings = {
   siteName: "JomlaPro",
+  siteTitle: "JomlaPro - تجارتك بالجملة تبدأ من هنا",
   logoDisplay: "icon-and-text",
   minimumOrderValue: 300,
   googleAnalyticsId: "",

@@ -26,6 +26,7 @@ import type { SiteSettings } from "@/lib/types"
 
 const settingsFormSchema = z.object({
   siteName: z.string().min(1, "اسم الموقع مطلوب."),
+  siteTitle: z.string().min(1, "عنوان الصفحة مطلوب."),
   logoDisplay: z.enum(['icon-and-text', 'icon-only', 'text-only']),
   minimumOrderValue: z.coerce
     .number()
@@ -96,7 +97,7 @@ export function SettingsForm() {
         <Card>
             <CardHeader>
                 <CardTitle>الهوية العامة للموقع</CardTitle>
-                <CardDescription>إدارة اسم الموقع وشعاره.</CardDescription>
+                <CardDescription>إدارة اسم الموقع وشعاره وعنوانه في المتصفح.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                 <FormField
@@ -109,7 +110,23 @@ export function SettingsForm() {
                         <Input placeholder="JomlaPro" {...field} />
                     </FormControl>
                     <FormDescription>
-                        هذا هو الاسم الذي يظهر في الشعار وعنوان المتصفح.
+                        هذا هو الاسم الذي يظهر في الشعار والنصوص داخل الموقع.
+                    </FormDescription>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                 <FormField
+                control={form.control}
+                name="siteTitle"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>عنوان الصفحة (في المتصفح)</FormLabel>
+                    <FormControl>
+                        <Input placeholder="JomlaPro - تجارتك بالجملة" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                       هذا هو النص الذي يظهر في تبويب المتصفح وأنت تستخدمه الآن.
                     </FormDescription>
                     <FormMessage />
                     </FormItem>
@@ -154,7 +171,7 @@ export function SettingsForm() {
                         </RadioGroup>
                       </FormControl>
                        <FormDescription>
-                        اختر طريقة عرض شعار الموقع.
+                        اختر طريقة عرض شعار الموقع في الهيدر والفوتر.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>

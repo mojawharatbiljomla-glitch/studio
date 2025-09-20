@@ -107,6 +107,7 @@ export type LinkSettings = {
 
 export type SiteSettings = {
   siteName: string;
+  siteTitle: string;
   logoDisplay: 'icon-and-text' | 'icon-only' | 'text-only';
   minimumOrderValue: number;
   googleAnalyticsId?: string;
@@ -160,6 +161,4 @@ export type ShippingSettings = {
     defaultCost: number;
     rules: ShippingRule[];
 };
-    
-
     
