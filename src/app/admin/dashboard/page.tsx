@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -142,7 +143,7 @@ export default function DashboardPage() {
       const totalSales = completedOrders.length;
       
       const customerPhones = new Set(
-        orders.filter(o => o.customerDetails).map(o => o.customerDetails.phone)
+        orders.filter(o => o.customerDetails).map(o => o.customerDetails!.phone)
       );
       const newCustomers = customerPhones.size;
 
@@ -173,7 +174,7 @@ export default function DashboardPage() {
             .filter(order => order.customerDetails) // Ensure customerDetails exists
             .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
             .reduce((acc: Customer[], order) => {
-                if (order.customerDetails && !acc.some(c => c.phone === order.customerDetails.phone) && acc.length < 5) {
+                if (order.customerDetails && !acc.some(c => c.phone === order.customerDetails!.phone) && acc.length < 5) {
                     acc.push({
                         id: `CUS-${order.customerDetails.phone}`,
                         name: order.customerDetails.name,
@@ -253,7 +254,7 @@ export default function DashboardPage() {
                 {stats.recentOrders.length > 0 ? stats.recentOrders.map((order) => (
                   <TableRow key={order.id}>
                     <TableCell>
-                      <div className="font-medium">{order.customerDetails?.name}</div>
+                      <div className="font-medium">{order.customerDetails?.name || 'عميل غير مسجل'}</div>
                       <div className="hidden text-sm text-muted-foreground md:inline">
                         {order.customerDetails?.phone}
                       </div>
@@ -330,4 +331,6 @@ export default function DashboardPage() {
   );
 
     
+    
+
     

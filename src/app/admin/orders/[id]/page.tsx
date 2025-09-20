@@ -321,17 +321,17 @@ export default function OrderDetailsPage() {
                 <CardContent className="space-y-3 text-sm">
                     <div className="flex items-center gap-2">
                         <User className="w-4 h-4 text-muted-foreground" />
-                        <span className="font-medium">{customerDetails.name}</span>
+                        <span className="font-medium">{customerDetails?.name || 'غير متوفر'}</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <Phone className="w-4 h-4 text-muted-foreground" />
-                        <span>{customerDetails.phone}</span>
+                        <span>{customerDetails?.phone || 'غير متوفر'}</span>
                     </div>
                     <div className="flex items-start gap-2">
                         <MapPin className="w-4 h-4 text-muted-foreground mt-1" />
                         <div className="flex flex-col">
-                            <span>{customerDetails.address}</span>
-                            <span>{customerDetails.city}</span>
+                            <span>{customerDetails?.address || 'غير متوفر'}</span>
+                            <span>{customerDetails?.city || ''}</span>
                         </div>
                     </div>
                 </CardContent>
@@ -346,7 +346,7 @@ export default function OrderDetailsPage() {
                     </div>
                      <div className="flex items-center gap-2">
                         <CreditCard className="w-4 h-4 text-muted-foreground" />
-                        <span>{customerDetails.paymentMethod === 'cod' ? 'الدفع عند الاستلام' : 'بطاقة بنكية'}</span>
+                        <span>{customerDetails?.paymentMethod === 'cod' ? 'الدفع عند الاستلام' : 'بطاقة بنكية'}</span>
                     </div>
                      <div className="flex items-center gap-2">
                         <Calendar className="w-4 h-4 text-muted-foreground" />
@@ -363,3 +363,5 @@ export default function OrderDetailsPage() {
     </div>
   );
 }
+
+    

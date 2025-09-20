@@ -46,7 +46,7 @@ export type Order = {
   total: number;
   status: 'جديد' | 'مؤكد' | 'مشحون' | 'مكتمل' | 'ملغى';
   items: CartItem[];
-  customerDetails: CustomerDetails;
+  customerDetails?: CustomerDetails;
   shippingCost: number;
 };
 
@@ -161,4 +161,6 @@ export type ShippingSettings = {
     defaultCost: number;
     rules: ShippingRule[];
 };
+    
+
     
