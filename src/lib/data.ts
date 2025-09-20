@@ -1,5 +1,4 @@
 
-
 import type { Product, Order, Customer, HomePageSettings, LinkSettings, ThemeSettings, SiteSettings, ShippingSettings } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
